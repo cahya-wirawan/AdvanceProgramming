@@ -1,4 +1,4 @@
-# Advance Prgramming
+# Advance Programming
 
 ## Random Number Algorithms
 
