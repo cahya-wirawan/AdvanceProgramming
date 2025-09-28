@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  apache:
+    build:
+      context: .
+    container_name: apache-hull
+    ports:
+      - "8080:80"
+    volumes:
+    #  - ./apache/conf/httpd.conf:/usr/local/apache2/conf/httpd.conf
+      - ./apache/htdocs:/var/www/html/
+      - ./apache/cgi-bin:/usr/lib/cgi-bin/
+    restart: unless-stopped
+
