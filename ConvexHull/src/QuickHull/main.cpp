@@ -48,12 +48,8 @@ int main(int argc, char** argv) {
         if (a == "--mode=vis") visual = true;
         else filepath = a; // first non-flag arg = file
     }
-
-    if (!filepath.empty()) {
-        if (!loadPointsFromFile(filepath, g_points)) {
-            cerr << "Failed to load points from file: " << filepath << "\n";
-            return 1;
-        }
+    if (!random_points) {
+        loadPointsFromCSV("points.csv", g_points);
     }
     else {
         const size_t N = num_points;

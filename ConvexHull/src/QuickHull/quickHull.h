@@ -42,6 +42,7 @@ void computeHull();
 // Utilities
 std::vector<Point> generateRandomPoints(std::size_t N);
 bool loadPointsFromFile(const std::string& path, std::vector<Point>& out);
+bool loadPointsFromCSV(const std::string &path, std::vector<Point> &out);
 
 // Timer (Template in header)
 template <class F>

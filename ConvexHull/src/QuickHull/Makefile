@@ -15,7 +15,7 @@ DEBUG_FLAGS = -g -DDEBUG
 TARGET = quickhull
 
 # Source files
-SOURCES = main.cpp quickHull.cpp steps.cpp
+SOURCES = main.cpp quickHull.cpp steps.cpp readcsv.cpp
 OBJECTS = $(SOURCES:%.cpp=$(OBJDIR)/%.o)
 
 # Default target

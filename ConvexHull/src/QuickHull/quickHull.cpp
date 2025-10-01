@@ -2,6 +2,7 @@
 #include <random>
 #include <fstream>
 #include <iostream>
+#include "readcsv.h"
 
 using json = nlohmann::json;
 
@@ -158,6 +159,20 @@ std::vector<Point> generateRandomPoints(std::size_t N)
     for (std::size_t i = 0; i < N; ++i)
         pts.emplace_back(dist(rng), dist(rng));
     return pts;
+}
+
+bool loadPointsFromCSV(const std::string &path, std::vector<Point> &out)
+{
+    auto data = readCSV(path);
+    for (const auto &row : data)
+    {
+        if (row.size() < 2)
+            continue;
+        float x = std::stof(row[0]);
+        float y = std::stof(row[1]);
+        out.emplace_back(x, y);
+    }
+    return !out.empty();
 }
 
 bool loadPointsFromFile(const std::string &path, std::vector<Point> &out)
