@@ -184,7 +184,7 @@ if __name__ == "__main__":
     if query_string:
         params = dict(param.split('=') for param in query_string.split('&'))
         num_points = int(params.get("num_points", 10))
-        random_points = True if params.get("random_points", "True") == "True" else False
+        random_points = True if params.get("random_points", "true") == "true" else False
         x_min = float(params.get("x_min", 0))
         x_max = float(params.get("x_max", 1))
         y_min = float(params.get("y_min", 0))

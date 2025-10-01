@@ -184,16 +184,17 @@
 
     function getQuickHullSteps(n) {
         // Placeholder for fetching precomputed steps from server
-        const url = `http://localhost:8080/cgi-bin/quickhull.py?num_points=${n}&random_points=True`;
+        const url = `http://localhost:8080/cgi-bin/quickhull?num_points=${n}&random_points=true`;
         fetch(url)
             .then(response => response.json())
             .then(data => {
                 simulationSteps = data;
                 points = simulationSteps[0].points; // Initial points from first step
-                for (const point of points) { 
-                    point.status = 'default';
-                    point.x = point.x  * (width - 2 * padding) + padding;
-                    point.y = point.y  * (height - 2 * padding) + padding;
+                for (i=0; i<points.length; i++) { 
+                    points[i].status = 'default';
+                    points[i].x = points[i].x  * (width - 2 * padding) + padding;
+                    points[i].y = points[i].y  * (height - 2 * padding) + padding;
+                    points[i].id = i;
                 } // Reset statuses
                 currentStep = -1;
                 renderStep(currentStep);

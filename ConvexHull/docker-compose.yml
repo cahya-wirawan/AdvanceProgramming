@@ -8,8 +8,8 @@ services:
     ports:
       - "8080:80"
     volumes:
-    #  - ./apache/conf/httpd.conf:/usr/local/apache2/conf/httpd.conf
       - ./apache/htdocs:/var/www/html/
       - ./apache/cgi-bin:/usr/lib/cgi-bin/
+      - ./src:/usr/src/app
     restart: unless-stopped
 

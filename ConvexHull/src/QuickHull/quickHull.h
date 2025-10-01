@@ -8,13 +8,15 @@
 #include <cstddef>   // std::size_t
 #include <cmath>
 #include "steps.h"
+#include <nlohmann/json.hpp>
 
-
+using json = nlohmann::json;
 using Point = std::pair<double, double>;
 
 // Globale Speicher (defined in .cpp)
 extern std::vector<Point> g_points;
 extern std::unordered_set<int> hull;
+extern json simulationSteps;
 
 // Cross product to find the side of point p wrt line p1->p2
 inline int findSide(const Point& p1, const Point& p2, const Point& p) {

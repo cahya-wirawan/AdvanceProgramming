@@ -1,4 +1,4 @@
-#include "include/steps.h"
+#include "steps.h"
 #include <fstream>
 
 static void write_point(std::ostream& out, const Point& p) {
