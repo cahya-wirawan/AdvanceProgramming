@@ -184,7 +184,7 @@
 
     function getQuickHullSteps(n) {
         // Placeholder for fetching precomputed steps from server
-        const url = `http://localhost:8080/cgi-bin/quickhull?num_points=${n}&random_points=false`;
+        const url = `http://localhost:8080/cgi-bin/quickhull?num_points=${n}&random_points=true`;
         fetch(url)
             .then(response => response.json())
             .then(data => {
