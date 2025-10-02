@@ -105,7 +105,8 @@
         <div class="control-group">
             <label for="algorithm-select">Algorithm:</label>
             <select id="algorithm-select">
-                <option value="quickhull">Quickhull</option>
+                <option value="quickhull-cpp">Quickhull (C++)</option>
+                <option value="quickhull-python">Quickhull (Python)</option>
                 <option value="graham_scan">Graham Scan</option>
                 <option value="jarvis_march" selected>Jarvis's March</option>
             </select>
@@ -182,9 +183,14 @@
         }
     }
 
-    function getQuickHullSteps(n) {
-        // Placeholder for fetching precomputed steps from server
-        const url = `http://localhost:8080/cgi-bin/quickhull?num_points=${n}&random_points=true`;
+    function getQuickHullSteps(n, lang="cpp") {
+        let url = "";
+        if (lang === "python") {
+            url = `http://localhost:8080/cgi-bin/quickhull.py?num_points=${n}&random_points=true`;
+        }
+        else {
+            url = `http://localhost:8080/cgi-bin/quickhull?num_points=${n}&random_points=true`;
+        }
         fetch(url)
             .then(response => response.json())
             .then(data => {
@@ -220,15 +226,16 @@
         points = []; // Will be set in algorithm step generation
         simulationSteps = [];
         currentStep = -1;
-        
-        /*
+
         const selectedAlgorithm = algorithmSelect.property("value");
-        if (selectedAlgorithm === "quickhull") generateQuickhullSteps(points);
-        else if (selectedAlgorithm === "graham_scan") generateGrahamScanSteps(points);
-        else generateJarvisMarchSteps(points);
-        */
-        getQuickHullSteps(inputValue); // Temporary: Always use Quickhull for demo purposes
-        // renderStep(currentStep);
+        if (selectedAlgorithm === "quickhull-cpp") getQuickHullSteps(inputValue, "cpp");
+        else if (selectedAlgorithm === "quickhull-python") getQuickHullSteps(inputValue, "python");
+        else {
+            points = generatePoints(numPoints);
+            if (selectedAlgorithm === "graham_scan") 
+                generateGrahamScanSteps(points);
+            else generateJarvisMarchSteps(points);
+        }
     }
 
     function generatePoints(n) {
