@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -16,17 +17,21 @@
             padding: 20px;
             background-color: #f4f7f9;
         }
+
         h1 {
             color: #333;
         }
+
         .controls {
             margin-bottom: 15px;
             display: flex;
-            flex-wrap: wrap; /* Allow wrapping on smaller screens */
+            flex-wrap: wrap;
+            /* Allow wrapping on smaller screens */
             justify-content: center;
             align-items: center;
             gap: 10px;
         }
+
         button {
             font-size: 1em;
             padding: 10px 15px;
@@ -36,9 +41,11 @@
             border-radius: 5px;
             transition: background-color 0.2s;
         }
+
         button:hover {
             background-color: #e9e9e9;
         }
+
         .control-group {
             display: flex;
             align-items: center;
@@ -48,9 +55,12 @@
             border-radius: 5px;
             background-color: #fff;
         }
-        input[type="range"], select {
+
+        input[type="range"],
+        select {
             cursor: pointer;
         }
+
         input[type="number"] {
             width: 60px;
             padding: 5px;
@@ -58,17 +68,20 @@
             border-radius: 3px;
             font-size: 1em;
         }
+
         select {
             padding: 8px;
             border: 1px solid #ccc;
             border-radius: 3px;
             font-size: 0.9em;
         }
+
         #visualization {
             background-color: #fff;
             border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         }
+
         #explanation {
             margin-top: 15px;
             padding: 15px;
@@ -80,23 +93,82 @@
             font-size: 1.1em;
             color: #1e3a50;
         }
+
         /* Point Statuses */
-        .point { fill: #424242; }
-        .point.candidate { fill: #ffa726; } /* Orange */
-        .point.hull { fill: #d32f2f; stroke: #d32f2f; stroke-width: 4px; } /* Red */
-        .point.farthest, .point.pivot { fill: #66bb6a; } /* Green */
-        .point.ignored { fill: #bdbdbd; } /* Gray */
-        .point.checking { fill: #9c27b0; } /* Purple */
-        .point.on-hull { fill: #1e88e5; stroke: #1e88e5; stroke-width: 4px; } /* Blue - Jarvis pivot */
-        
+        .point {
+            fill: #424242;
+        }
+
+        .point.candidate {
+            fill: #ffa726;
+        }
+
+        /* Orange */
+        .point.hull {
+            fill: #d32f2f;
+            stroke: #d32f2f;
+            stroke-width: 4px;
+        }
+
+        /* Red */
+        .point.farthest,
+        .point.pivot {
+            fill: #66bb6a;
+        }
+
+        /* Green */
+        .point.ignored {
+            fill: #bdbdbd;
+        }
+
+        /* Gray */
+        .point.checking {
+            fill: #9c27b0;
+        }
+
+        /* Purple */
+        .point.on-hull {
+            fill: #1e88e5;
+            stroke: #1e88e5;
+            stroke-width: 4px;
+        }
+
+        /* Blue - Jarvis pivot */
+
         /* Line Styles */
-        .line { stroke: #2196f3; stroke-width: 1.5; stroke-dasharray: 4; }
-        .hull-line { stroke: #d32f2f; stroke-width: 2.5; }
-        .angle-line { stroke: #ffc107; stroke-width: 1; stroke-dasharray: 2 2; }
-        .check-line { stroke: #ffa726; stroke-width: 1.5; stroke-dasharray: 3 3; } /* Orange dashed */
-        .best-line { stroke: #9c27b0; stroke-width: 2; } /* Purple solid */
+        .line {
+            stroke: #2196f3;
+            stroke-width: 1.5;
+            stroke-dasharray: 4;
+        }
+
+        .hull-line {
+            stroke: #d32f2f;
+            stroke-width: 2.5;
+        }
+
+        .angle-line {
+            stroke: #ffc107;
+            stroke-width: 1;
+            stroke-dasharray: 2 2;
+        }
+
+        .check-line {
+            stroke: #ffa726;
+            stroke-width: 1.5;
+            stroke-dasharray: 3 3;
+        }
+
+        /* Orange dashed */
+        .best-line {
+            stroke: #9c27b0;
+            stroke-width: 2;
+        }
+
+        /* Purple solid */
     </style>
 </head>
+
 <body>
 
     <h1>Convex Hull Simulation</h1>
@@ -111,7 +183,7 @@
                 <option value="jarvis_march" selected>Jarvis's March</option>
             </select>
         </div>
-         <div class="control-group">
+        <div class="control-group">
             <label for="num-points-input">Points:</label>
             <input type="number" id="num-points-input" value="50" min="10" max="500">
             <button id="reset-btn">Reset</button>
@@ -130,371 +202,372 @@
     <svg id="visualization" width="800" height="500"></svg>
     <div id="explanation">Select an algorithm and click 'Play' or 'Next' to begin.</div>
 
-<script>
-    const width = 800;
-    const height = 500;
-    const padding = 30;
-    const pointRadius = 5;
-    let numPoints = 10; // Default value
+    <script>
+        const width = 800;
+        const height = 500;
+        const padding = 30;
+        const pointRadius = 5;
+        let numPoints = 10; // Default value
 
-    let points = [];
-    let simulationSteps = [];
-    let currentStep = -1;
-    let isPlaying = false;
-    let simulationInterval = null;
+        let points = [];
+        let simulationSteps = [];
+        let currentStep = -1;
+        let isPlaying = false;
+        let simulationInterval = null;
 
-    const svg = d3.select("#visualization");
-    const playBtn = d3.select("#play-btn");
-    const nextBtn = d3.select("#next-btn");
-    const prevBtn = d3.select("#prev-btn");
-    const resetBtn = d3.select("#reset-btn");
-    const speedSlider = d3.select("#speed-slider");
-    const numPointsInput = d3.select("#num-points-input");
-    const algorithmSelect = d3.select("#algorithm-select");
+        const svg = d3.select("#visualization");
+        const playBtn = d3.select("#play-btn");
+        const nextBtn = d3.select("#next-btn");
+        const prevBtn = d3.select("#prev-btn");
+        const resetBtn = d3.select("#reset-btn");
+        const speedSlider = d3.select("#speed-slider");
+        const numPointsInput = d3.select("#num-points-input");
+        const algorithmSelect = d3.select("#algorithm-select");
 
-    // --- Simulation Playback Controls ---
-    function playSimulation() {
-        isPlaying = true;
-        playBtn.text("Pause");
-        const advanceStep = () => {
-            if (currentStep < simulationSteps.length - 1 && isPlaying) {
-                currentStep++;
-                renderStep(currentStep);
-            } else {
-                pauseSimulation();
-            }
-        };
-        const speed = 2050 - speedSlider.property("value");
-        simulationInterval = d3.interval(advanceStep, speed);
-    }
-
-    function pauseSimulation() {
-        isPlaying = false;
-        playBtn.text("Play");
-        if (simulationInterval) simulationInterval.stop();
-        simulationInterval = null;
-    }
-
-    function togglePlayPause() {
-        if (isPlaying) pauseSimulation();
-        else {
-            if (currentStep >= simulationSteps.length - 1) currentStep = -1;
-            playSimulation();
-        }
-    }
-
-    function getQuickHullSteps(n, lang="cpp") {
-        let url = "";
-        if (lang === "python") {
-            url = `http://localhost:8080/cgi-bin/quickhull.py?num_points=${n}&random_points=true`;
-        }
-        else {
-            url = `http://localhost:8080/cgi-bin/quickhull?num_points=${n}&random_points=true`;
-        }
-        fetch(url)
-            .then(response => response.json())
-            .then(data => {
-                simulationSteps = data;
-                points = simulationSteps[0].points; // Initial points from first step
-                for (i=0; i<points.length; i++) { 
-                    points[i].status = 'default';
-                    points[i].x = points[i].x  * (width - 2 * padding) + padding;
-                    points[i].y = points[i].y  * (height - 2 * padding) + padding;
-                    points[i].id = i;
-                } // Reset statuses
-                currentStep = -1;
-                renderStep(currentStep);
-            })
-            .catch(error => {
-                console.error("Error fetching Quickhull steps:", error);
-                points = generatePoints(n);
-                simulationSteps = [];
-                currentStep = -1;
-                generateQuickhullSteps(points);
-                renderStep(currentStep);
-            });
-    }
-
-    // --- Main Simulation Logic ---
-    function runSimulation() {
-        pauseSimulation();
-        const inputValue = parseInt(numPointsInput.property("value"), 10);
-        numPoints = (!isNaN(inputValue) && inputValue >= 10 && inputValue <= 500) ? inputValue : 10;
-        numPointsInput.property("value", numPoints);
-        
-        // points = generatePoints(numPoints);
-        points = []; // Will be set in algorithm step generation
-        simulationSteps = [];
-        currentStep = -1;
-
-        const selectedAlgorithm = algorithmSelect.property("value");
-        if (selectedAlgorithm === "quickhull-cpp") getQuickHullSteps(inputValue, "cpp");
-        else if (selectedAlgorithm === "quickhull-python") getQuickHullSteps(inputValue, "python");
-        else {
-            points = generatePoints(numPoints);
-            if (selectedAlgorithm === "graham_scan") 
-                generateGrahamScanSteps(points);
-            else generateJarvisMarchSteps(points);
-        }
-    }
-
-    function generatePoints(n) {
-        return Array.from({ length: n }, (_, i) => ({
-            id: i,
-            x: Math.random() * (width - 2 * padding) + padding,
-            y: Math.random() * (height - 2 * padding) + padding,
-            status: 'default'
-        }));
-    }
-
-    // --- Quickhull Algorithm Step Generation ---
-    function generateQuickhullSteps(initialPoints) {
-        let localPoints = JSON.parse(JSON.stringify(initialPoints)); 
-        let finalHullPointIDs = new Set();
-        let confirmedHullEdges = []; // Keep track of confirmed edges
-        simulationSteps.push({ type: 'start', points: [...localPoints], explanation: `Generated ${numPoints} random points.`});
-        let minPt = localPoints.reduce((p, c) => (c.x < p.x ? c : p));
-        let maxPt = localPoints.reduce((p, c) => (c.x > p.x ? c : p));
-        minPt.status = 'hull'; maxPt.status = 'hull';
-        finalHullPointIDs.add(minPt.id); finalHullPointIDs.add(maxPt.id);
-        simulationSteps.push({ type: 'find_extremes', points: [...localPoints], line: [minPt, maxPt], explanation: `Find points with minimum and maximum X coordinates.`, confirmedHullEdges: [] });
-        let s1 = localPoints.filter(p => findSide(minPt, maxPt, p) > 0);
-        let s2 = localPoints.filter(p => findSide(minPt, maxPt, p) < 0);
-        s1.forEach(p => localPoints.find(lp => lp.id === p.id).status = 'candidate');
-        s2.forEach(p => localPoints.find(lp => lp.id === p.id).status = 'candidate');
-        simulationSteps.push({ type: 'partition', points: [...localPoints], line: [minPt, maxPt], s1_ids: s1.map(p => p.id), s2_ids: s2.map(p => p.id), explanation: `Partition points into two sets.`, confirmedHullEdges: [] });
-        findHull(s1, minPt, maxPt, localPoints, finalHullPointIDs, confirmedHullEdges);
-        findHull(s2, maxPt, minPt, localPoints, finalHullPointIDs, confirmedHullEdges);
-        simulationSteps.push({ type: 'end', points: [...localPoints], hull: getFinalHullPath(localPoints, finalHullPointIDs), explanation: `Algorithm complete.`});
-    }
-
-    function findHull(pointSet, p1, p2, allPoints, finalHullPointIDs, confirmedHullEdges) {
-        if (pointSet.length === 0) {
-            confirmedHullEdges.push([p1, p2]);
-            simulationSteps.push({ type: 'base_case', points: [...allPoints], line: [p1, p2], explanation: `No points left in this partition. This edge is now part of the hull.`, confirmedHullEdges: [...confirmedHullEdges] });
-            return;
-        }
-        simulationSteps.push({ type: 'find_farthest_start', points: [...allPoints], candidate_ids: pointSet.map(p => p.id), line: [p1, p2], explanation: `Find farthest point in the current partition.`, confirmedHullEdges: [...confirmedHullEdges] });
-        let farthestPoint = pointSet.reduce((f, p) => perpendicularDistance(p1, p2, p) > perpendicularDistance(p1, p2, f) ? p : f);
-        allPoints.find(p => p.id === farthestPoint.id).status = 'hull';
-        finalHullPointIDs.add(farthestPoint.id);
-        simulationSteps.push({ type: 'found_farthest', points: [...allPoints], farthest_id: farthestPoint.id, line: [p1, p2], explanation: `Farthest point found. Add it to the hull.`, confirmedHullEdges: [...confirmedHullEdges] });
-        pointSet.forEach(p => { if (isInsideTriangle(p1, p2, farthestPoint, p)) allPoints.find(ap => ap.id === p.id).status = 'ignored'; });
-        simulationSteps.push({ type: 'ignore_inside', points: [...allPoints], triangle: [p1, farthestPoint, p2], explanation: `Ignore points inside the new triangle.`, confirmedHullEdges: [...confirmedHullEdges] });
-        let s1_new = pointSet.filter(p => findSide(p1, farthestPoint, p) > 0 && !isInsideTriangle(p1, p2, farthestPoint, p));
-        let s2_new = pointSet.filter(p => findSide(farthestPoint, p2, p) > 0 && !isInsideTriangle(p1, p2, farthestPoint, p));
-        s1_new.forEach(p => allPoints.find(ap => ap.id === p.id).status = 'candidate');
-        s2_new.forEach(p => allPoints.find(ap => ap.id === p.id).status = 'candidate');
-        simulationSteps.push({ type: 'recurse', points: [...allPoints], line1: [p1, farthestPoint], line2: [farthestPoint, p2], s1_ids: s1_new.map(p => p.id), s2_ids: s2_new.map(p => p.id), explanation: `Recurse on the two new partitions.`, confirmedHullEdges: [...confirmedHullEdges] });
-        findHull(s1_new, p1, farthestPoint, allPoints, finalHullPointIDs, confirmedHullEdges);
-        findHull(s2_new, farthestPoint, p2, allPoints, finalHullPointIDs, confirmedHullEdges);
-    }
-
-    // --- Graham Scan Algorithm Step Generation ---
-    function generateGrahamScanSteps(initialPoints) {
-        let localPoints = JSON.parse(JSON.stringify(initialPoints));
-        simulationSteps.push({ type: 'start', points: [...localPoints], explanation: `Generated ${numPoints} random points.` });
-        let pivot = localPoints.reduce((p, c) => (c.y < p.y || (c.y === p.y && c.x < p.x)) ? c : p);
-        pivot.status = 'pivot';
-        simulationSteps.push({ type: 'find_pivot', points: [...localPoints], pivot_id: pivot.id, explanation: `Find the pivot: the point with the lowest y-coordinate.` });
-        let sortedPoints = localPoints.filter(p => p.id !== pivot.id).sort((a, b) => {
-            const angleA = Math.atan2(a.y - pivot.y, a.x - pivot.x), angleB = Math.atan2(b.y - pivot.y, b.x - pivot.x);
-            if (angleA < angleB) return -1; if (angleA > angleB) return 1;
-            const distA = (a.x - pivot.x) ** 2 + (a.y - pivot.y) ** 2, distB = (b.x - pivot.x) ** 2 + (b.y - pivot.y) ** 2;
-            return distA - distB;
-        });
-        simulationSteps.push({ type: 'sort_by_angle', points: [...localPoints], pivot_id: pivot.id, sorted_ids: sortedPoints.map(p => p.id), explanation: `Sort all other points by polar angle with respect to the pivot.` });
-        let hull = [pivot];
-        localPoints.find(p => p.id === pivot.id).status = 'hull';
-        for (const point of sortedPoints) {
-            localPoints.find(p => p.id === point.id).status = 'candidate';
-            while (hull.length > 1 && findSide(hull[hull.length - 2], hull[hull.length - 1], point) <= 0) {
-                const p_top = hull[hull.length - 1], p_second = hull[hull.length - 2];
-                simulationSteps.push({ type: 'check_turn', points: [...localPoints], hull_ids: hull.map(h => h.id), check_ids: [p_second.id, p_top.id, point.id], explanation: `Checking turn: Previous -> Top -> Current. It's a right turn.` });
-                let popped = hull.pop();
-                localPoints.find(p => p.id === popped.id).status = 'ignored';
-                simulationSteps.push({ type: 'remove_from_hull', points: [...localPoints], hull_ids: hull.map(h => h.id), popped_id: popped.id, explanation: `Right turn detected. Pop point from hull.` });
-            }
-            hull.push(point);
-            localPoints.find(p => p.id === point.id).status = 'hull';
-            simulationSteps.push({ type: 'add_to_hull', points: [...localPoints], hull_ids: hull.map(h => h.id), added_id: point.id, explanation: `Left turn detected. Add point to hull.` });
-        }
-        simulationSteps.push({ type: 'end', points: [...localPoints], hull: hull, explanation: `Algorithm complete.` });
-    }
-
-    // --- Jarvis's March (Gift Wrapping) Algorithm Step Generation ---
-    function generateJarvisMarchSteps(initialPoints) {
-        if (initialPoints.length < 3) {
-            simulationSteps.push({ type: 'end', points: [...initialPoints], hull: initialPoints, explanation: 'Fewer than 3 points, hull is the points themselves.' });
-            return;
-        }
-        let localPoints = JSON.parse(JSON.stringify(initialPoints));
-        simulationSteps.push({ type: 'start', points: [...localPoints], explanation: `Generated ${numPoints} random points.` });
-        let startPoint = localPoints.reduce((p, c) => (c.x < p.x) ? c : p);
-        simulationSteps.push({ type: 'find_leftmost', points: [...localPoints], start_id: startPoint.id, explanation: `Find the leftmost point. This is our starting point on the hull.` });
-
-        let hull = [];
-        let onHullPoint = startPoint;
-
-        do {
-            hull.push(onHullPoint);
-            localPoints.find(p => p.id === onHullPoint.id).status = 'hull';
-            simulationSteps.push({ type: 'add_to_hull_jarvis', points: [...localPoints], hull_ids: hull.map(p => p.id), on_hull_id: onHullPoint.id, explanation: `Adding point to hull. Now find the next most counter-clockwise point.` });
-
-            let nextPoint = localPoints.find(p => p.id !== onHullPoint.id);
-            if (!nextPoint) break; // Should not happen with >1 points
-
-            for (const candidatePoint of localPoints) {
-                if (candidatePoint.id === onHullPoint.id) continue;
-                simulationSteps.push({ type: 'check_candidate_jarvis', points: [...localPoints], hull_ids: hull.map(p => p.id), on_hull_id: onHullPoint.id, next_point_id: nextPoint.id, candidate_id: candidatePoint.id, explanation: `Checking if orange point is more counter-clockwise than current best (purple).` });
-                const side = findSide(onHullPoint, nextPoint, candidatePoint);
-                if (side > 0) {
-                    nextPoint = candidatePoint;
-                    simulationSteps.push({ type: 'update_next_point_jarvis', points: [...localPoints], hull_ids: hull.map(p => p.id), on_hull_id: onHullPoint.id, next_point_id: nextPoint.id, explanation: `Found a more counter-clockwise point. Update best candidate.` });
+        // --- Simulation Playback Controls ---
+        function playSimulation() {
+            isPlaying = true;
+            playBtn.text("Pause");
+            const advanceStep = () => {
+                if (currentStep < simulationSteps.length - 1 && isPlaying) {
+                    currentStep++;
+                    renderStep(currentStep);
+                } else {
+                    pauseSimulation();
                 }
+            };
+            const speed = 2050 - speedSlider.property("value");
+            simulationInterval = d3.interval(advanceStep, speed);
+        }
+
+        function pauseSimulation() {
+            isPlaying = false;
+            playBtn.text("Play");
+            if (simulationInterval) simulationInterval.stop();
+            simulationInterval = null;
+        }
+
+        function togglePlayPause() {
+            if (isPlaying) pauseSimulation();
+            else {
+                if (currentStep >= simulationSteps.length - 1) currentStep = -1;
+                playSimulation();
             }
-            onHullPoint = nextPoint;
-        } while (onHullPoint.id !== startPoint.id);
+        }
 
-        simulationSteps.push({ type: 'end', points: [...localPoints], hull: hull, explanation: `Algorithm complete. Returned to the starting point.` });
-    }
+        function getQuickHullSteps(n, lang = "cpp") {
+            let url = "";
+            if (lang === "python") {
+                url = `http://localhost:8080/cgi-bin/quickhull.py?num_points=${n}&random_points=true`;
+            }
+            else {
+                url = `http://localhost:8080/cgi-bin/quickhull?num_points=${n}&random_points=true`;
+            }
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    simulationSteps = data;
+                    points = simulationSteps[0].points; // Initial points from first step
+                    for (i = 0; i < points.length; i++) {
+                        points[i].status = 'default';
+                        points[i].x = points[i].x * (width - 2 * padding) + padding;
+                        points[i].y = points[i].y * (height - 2 * padding) + padding;
+                        points[i].id = i;
+                    } // Reset statuses
+                    currentStep = -1;
+                    renderStep(currentStep);
+                })
+                .catch(error => {
+                    console.error("Error fetching Quickhull steps:", error);
+                    points = generatePoints(n);
+                    simulationSteps = [];
+                    currentStep = -1;
+                    generateQuickhullSteps(points);
+                    renderStep(currentStep);
+                });
+        }
 
-    // --- Geometric Helper Functions ---
-    function findSide(p1, p2, p) { return (p.y - p1.y) * (p2.x - p1.x) - (p2.y - p1.y) * (p.x - p1.x); }
-    function perpendicularDistance(p1, p2, p) { return Math.abs(findSide(p1, p2, p)); }
-    function isInsideTriangle(a, b, c, p) {
-        const s1 = findSide(a, b, p), s2 = findSide(b, c, p), s3 = findSide(c, a, p);
-        return !(((s1 < 0) || (s2 < 0) || (s3 < 0)) && ((s1 > 0) || (s2 > 0) || (s3 > 0)));
-    }
-    function getFinalHullPath(allPoints, finalHullPointIDs) {
-        const hullPoints = allPoints.filter(p => finalHullPointIDs.has(p.id));
-        if (hullPoints.length < 3) return hullPoints;
-        let startPoint = hullPoints.reduce((l, p) => (p.y > l.y || (p.y === l.y && p.x < l.x)) ? p : l);
-        hullPoints.sort((a, b) => {
-            if (a.id === startPoint.id) return -1; if (b.id === startPoint.id) return 1;
-            return Math.atan2(a.y - startPoint.y, a.x - startPoint.x) - Math.atan2(b.y - startPoint.y, b.x - startPoint.x);
-        });
-        return hullPoints;
-    }
+        // --- Main Simulation Logic ---
+        function runSimulation() {
+            pauseSimulation();
+            const inputValue = parseInt(numPointsInput.property("value"), 10);
+            numPoints = (!isNaN(inputValue) && inputValue >= 10 && inputValue <= 500) ? inputValue : 10;
+            numPointsInput.property("value", numPoints);
 
-    // --- D3 Rendering ---
-    function renderStep(stepIndex) {
-        if (stepIndex < 0) {
+            // points = generatePoints(numPoints);
+            points = []; // Will be set in algorithm step generation
+            simulationSteps = [];
+            currentStep = -1;
+
+            const selectedAlgorithm = algorithmSelect.property("value");
+            if (selectedAlgorithm === "quickhull-cpp") getQuickHullSteps(inputValue, "cpp");
+            else if (selectedAlgorithm === "quickhull-python") getQuickHullSteps(inputValue, "python");
+            else {
+                points = generatePoints(numPoints);
+                if (selectedAlgorithm === "graham_scan")
+                    generateGrahamScanSteps(points);
+                else generateJarvisMarchSteps(points);
+            }
+        }
+
+        function generatePoints(n) {
+            return Array.from({ length: n }, (_, i) => ({
+                id: i,
+                x: Math.random() * (width - 2 * padding) + padding,
+                y: Math.random() * (height - 2 * padding) + padding,
+                status: 'default'
+            }));
+        }
+
+        // --- Quickhull Algorithm Step Generation ---
+        function generateQuickhullSteps(initialPoints) {
+            let localPoints = JSON.parse(JSON.stringify(initialPoints));
+            let finalHullPointIDs = new Set();
+            let confirmedHullEdges = []; // Keep track of confirmed edges
+            simulationSteps.push({ type: 'start', points: [...localPoints], explanation: `Generated ${numPoints} random points.` });
+            let minPt = localPoints.reduce((p, c) => (c.x < p.x ? c : p));
+            let maxPt = localPoints.reduce((p, c) => (c.x > p.x ? c : p));
+            minPt.status = 'hull'; maxPt.status = 'hull';
+            finalHullPointIDs.add(minPt.id); finalHullPointIDs.add(maxPt.id);
+            simulationSteps.push({ type: 'find_extremes', points: [...localPoints], line: [minPt, maxPt], explanation: `Find points with minimum and maximum X coordinates.`, confirmedHullEdges: [] });
+            let s1 = localPoints.filter(p => findSide(minPt, maxPt, p) > 0);
+            let s2 = localPoints.filter(p => findSide(minPt, maxPt, p) < 0);
+            s1.forEach(p => localPoints.find(lp => lp.id === p.id).status = 'candidate');
+            s2.forEach(p => localPoints.find(lp => lp.id === p.id).status = 'candidate');
+            simulationSteps.push({ type: 'partition', points: [...localPoints], line: [minPt, maxPt], s1_ids: s1.map(p => p.id), s2_ids: s2.map(p => p.id), explanation: `Partition points into two sets.`, confirmedHullEdges: [] });
+            findHull(s1, minPt, maxPt, localPoints, finalHullPointIDs, confirmedHullEdges);
+            findHull(s2, maxPt, minPt, localPoints, finalHullPointIDs, confirmedHullEdges);
+            simulationSteps.push({ type: 'end', points: [...localPoints], hull: getFinalHullPath(localPoints, finalHullPointIDs), explanation: `Algorithm complete.` });
+        }
+
+        function findHull(pointSet, p1, p2, allPoints, finalHullPointIDs, confirmedHullEdges) {
+            if (pointSet.length === 0) {
+                confirmedHullEdges.push([p1, p2]);
+                simulationSteps.push({ type: 'base_case', points: [...allPoints], line: [p1, p2], explanation: `No points left in this partition. This edge is now part of the hull.`, confirmedHullEdges: [...confirmedHullEdges] });
+                return;
+            }
+            simulationSteps.push({ type: 'find_farthest_start', points: [...allPoints], candidate_ids: pointSet.map(p => p.id), line: [p1, p2], explanation: `Find farthest point in the current partition.`, confirmedHullEdges: [...confirmedHullEdges] });
+            let farthestPoint = pointSet.reduce((f, p) => perpendicularDistance(p1, p2, p) > perpendicularDistance(p1, p2, f) ? p : f);
+            allPoints.find(p => p.id === farthestPoint.id).status = 'hull';
+            finalHullPointIDs.add(farthestPoint.id);
+            simulationSteps.push({ type: 'found_farthest', points: [...allPoints], farthest_id: farthestPoint.id, line: [p1, p2], explanation: `Farthest point found. Add it to the hull.`, confirmedHullEdges: [...confirmedHullEdges] });
+            pointSet.forEach(p => { if (isInsideTriangle(p1, p2, farthestPoint, p)) allPoints.find(ap => ap.id === p.id).status = 'ignored'; });
+            simulationSteps.push({ type: 'ignore_inside', points: [...allPoints], triangle: [p1, farthestPoint, p2], explanation: `Ignore points inside the new triangle.`, confirmedHullEdges: [...confirmedHullEdges] });
+            let s1_new = pointSet.filter(p => findSide(p1, farthestPoint, p) > 0 && !isInsideTriangle(p1, p2, farthestPoint, p));
+            let s2_new = pointSet.filter(p => findSide(farthestPoint, p2, p) > 0 && !isInsideTriangle(p1, p2, farthestPoint, p));
+            s1_new.forEach(p => allPoints.find(ap => ap.id === p.id).status = 'candidate');
+            s2_new.forEach(p => allPoints.find(ap => ap.id === p.id).status = 'candidate');
+            simulationSteps.push({ type: 'recurse', points: [...allPoints], line1: [p1, farthestPoint], line2: [farthestPoint, p2], s1_ids: s1_new.map(p => p.id), s2_ids: s2_new.map(p => p.id), explanation: `Recurse on the two new partitions.`, confirmedHullEdges: [...confirmedHullEdges] });
+            findHull(s1_new, p1, farthestPoint, allPoints, finalHullPointIDs, confirmedHullEdges);
+            findHull(s2_new, farthestPoint, p2, allPoints, finalHullPointIDs, confirmedHullEdges);
+        }
+
+        // --- Graham Scan Algorithm Step Generation ---
+        function generateGrahamScanSteps(initialPoints) {
+            let localPoints = JSON.parse(JSON.stringify(initialPoints));
+            simulationSteps.push({ type: 'start', points: [...localPoints], explanation: `Generated ${numPoints} random points.` });
+            let pivot = localPoints.reduce((p, c) => (c.y < p.y || (c.y === p.y && c.x < p.x)) ? c : p);
+            pivot.status = 'pivot';
+            simulationSteps.push({ type: 'find_pivot', points: [...localPoints], pivot_id: pivot.id, explanation: `Find the pivot: the point with the lowest y-coordinate.` });
+            let sortedPoints = localPoints.filter(p => p.id !== pivot.id).sort((a, b) => {
+                const angleA = Math.atan2(a.y - pivot.y, a.x - pivot.x), angleB = Math.atan2(b.y - pivot.y, b.x - pivot.x);
+                if (angleA < angleB) return -1; if (angleA > angleB) return 1;
+                const distA = (a.x - pivot.x) ** 2 + (a.y - pivot.y) ** 2, distB = (b.x - pivot.x) ** 2 + (b.y - pivot.y) ** 2;
+                return distA - distB;
+            });
+            simulationSteps.push({ type: 'sort_by_angle', points: [...localPoints], pivot_id: pivot.id, sorted_ids: sortedPoints.map(p => p.id), explanation: `Sort all other points by polar angle with respect to the pivot.` });
+            let hull = [pivot];
+            localPoints.find(p => p.id === pivot.id).status = 'hull';
+            for (const point of sortedPoints) {
+                localPoints.find(p => p.id === point.id).status = 'candidate';
+                while (hull.length > 1 && findSide(hull[hull.length - 2], hull[hull.length - 1], point) <= 0) {
+                    const p_top = hull[hull.length - 1], p_second = hull[hull.length - 2];
+                    simulationSteps.push({ type: 'check_turn', points: [...localPoints], hull_ids: hull.map(h => h.id), check_ids: [p_second.id, p_top.id, point.id], explanation: `Checking turn: Previous -> Top -> Current. It's a right turn.` });
+                    let popped = hull.pop();
+                    localPoints.find(p => p.id === popped.id).status = 'ignored';
+                    simulationSteps.push({ type: 'remove_from_hull', points: [...localPoints], hull_ids: hull.map(h => h.id), popped_id: popped.id, explanation: `Right turn detected. Pop point from hull.` });
+                }
+                hull.push(point);
+                localPoints.find(p => p.id === point.id).status = 'hull';
+                simulationSteps.push({ type: 'add_to_hull', points: [...localPoints], hull_ids: hull.map(h => h.id), added_id: point.id, explanation: `Left turn detected. Add point to hull.` });
+            }
+            simulationSteps.push({ type: 'end', points: [...localPoints], hull: hull, explanation: `Algorithm complete.` });
+        }
+
+        // --- Jarvis's March (Gift Wrapping) Algorithm Step Generation ---
+        function generateJarvisMarchSteps(initialPoints) {
+            if (initialPoints.length < 3) {
+                simulationSteps.push({ type: 'end', points: [...initialPoints], hull: initialPoints, explanation: 'Fewer than 3 points, hull is the points themselves.' });
+                return;
+            }
+            let localPoints = JSON.parse(JSON.stringify(initialPoints));
+            simulationSteps.push({ type: 'start', points: [...localPoints], explanation: `Generated ${numPoints} random points.` });
+            let startPoint = localPoints.reduce((p, c) => (c.x < p.x) ? c : p);
+            simulationSteps.push({ type: 'find_leftmost', points: [...localPoints], start_id: startPoint.id, explanation: `Find the leftmost point. This is our starting point on the hull.` });
+
+            let hull = [];
+            let onHullPoint = startPoint;
+
+            do {
+                hull.push(onHullPoint);
+                localPoints.find(p => p.id === onHullPoint.id).status = 'hull';
+                simulationSteps.push({ type: 'add_to_hull_jarvis', points: [...localPoints], hull_ids: hull.map(p => p.id), on_hull_id: onHullPoint.id, explanation: `Adding point to hull. Now find the next most counter-clockwise point.` });
+
+                let nextPoint = localPoints.find(p => p.id !== onHullPoint.id);
+                if (!nextPoint) break; // Should not happen with >1 points
+
+                for (const candidatePoint of localPoints) {
+                    if (candidatePoint.id === onHullPoint.id) continue;
+                    simulationSteps.push({ type: 'check_candidate_jarvis', points: [...localPoints], hull_ids: hull.map(p => p.id), on_hull_id: onHullPoint.id, next_point_id: nextPoint.id, candidate_id: candidatePoint.id, explanation: `Checking if orange point is more counter-clockwise than current best (purple).` });
+                    const side = findSide(onHullPoint, nextPoint, candidatePoint);
+                    if (side > 0) {
+                        nextPoint = candidatePoint;
+                        simulationSteps.push({ type: 'update_next_point_jarvis', points: [...localPoints], hull_ids: hull.map(p => p.id), on_hull_id: onHullPoint.id, next_point_id: nextPoint.id, explanation: `Found a more counter-clockwise point. Update best candidate.` });
+                    }
+                }
+                onHullPoint = nextPoint;
+            } while (onHullPoint.id !== startPoint.id);
+
+            simulationSteps.push({ type: 'end', points: [...localPoints], hull: hull, explanation: `Algorithm complete. Returned to the starting point.` });
+        }
+
+        // --- Geometric Helper Functions ---
+        function findSide(p1, p2, p) { return (p.y - p1.y) * (p2.x - p1.x) - (p2.y - p1.y) * (p.x - p1.x); }
+        function perpendicularDistance(p1, p2, p) { return Math.abs(findSide(p1, p2, p)); }
+        function isInsideTriangle(a, b, c, p) {
+            const s1 = findSide(a, b, p), s2 = findSide(b, c, p), s3 = findSide(c, a, p);
+            return !(((s1 < 0) || (s2 < 0) || (s3 < 0)) && ((s1 > 0) || (s2 > 0) || (s3 > 0)));
+        }
+        function getFinalHullPath(allPoints, finalHullPointIDs) {
+            const hullPoints = allPoints.filter(p => finalHullPointIDs.has(p.id));
+            if (hullPoints.length < 3) return hullPoints;
+            let startPoint = hullPoints.reduce((l, p) => (p.y > l.y || (p.y === l.y && p.x < l.x)) ? p : l);
+            hullPoints.sort((a, b) => {
+                if (a.id === startPoint.id) return -1; if (b.id === startPoint.id) return 1;
+                return Math.atan2(a.y - startPoint.y, a.x - startPoint.x) - Math.atan2(b.y - startPoint.y, b.x - startPoint.x);
+            });
+            return hullPoints;
+        }
+
+        // --- D3 Rendering ---
+        function renderStep(stepIndex) {
+            if (stepIndex < 0) {
+                svg.selectAll("*").remove();
+                d3.select("#explanation").text("Select an algorithm and click 'Play' or 'Next'.");
+                return;
+            }
+            const step = simulationSteps[stepIndex];
+            d3.select("#explanation").text(step.explanation);
             svg.selectAll("*").remove();
-            d3.select("#explanation").text("Select an algorithm and click 'Play' or 'Next'.");
-            return;
-        }
-        const step = simulationSteps[stepIndex];
-        d3.select("#explanation").text(step.explanation);
-        svg.selectAll("*").remove();
 
-        svg.selectAll(".point").data(points, d => d.id).enter().append("circle")
-            .attr("cx", d => d.x).attr("cy", d => d.y).attr("r", pointRadius)
-            .attr("class", d => {
-                let s = `point ${d.status}`;
-                if (step.type === 'check_turn' && step.check_ids.includes(d.id)) s += ' checking';
-                if ((step.type === 'find_pivot' && d.id === step.pivot_id) || (step.type === 'find_leftmost' && d.id === step.start_id)) s = 'point pivot';
-                if (step.type && step.type.includes('jarvis')) {
-                     if (d.id === step.on_hull_id) s = 'point on-hull';
-                     if (d.id === step.candidate_id) s = 'point candidate';
-                     if (d.id === step.next_point_id) s += ' checking';
+            svg.selectAll(".point").data(points, d => d.id).enter().append("circle")
+                .attr("cx", d => d.x).attr("cy", d => d.y).attr("r", pointRadius)
+                .attr("class", d => {
+                    let s = `point ${d.status}`;
+                    if (step.type === 'check_turn' && step.check_ids.includes(d.id)) s += ' checking';
+                    if ((step.type === 'find_pivot' && d.id === step.pivot_id) || (step.type === 'find_leftmost' && d.id === step.start_id)) s = 'point pivot';
+                    if (step.type && step.type.includes('jarvis')) {
+                        if (d.id === step.on_hull_id) s = 'point on-hull';
+                        if (d.id === step.candidate_id) s = 'point candidate';
+                        if (d.id === step.next_point_id) s += ' checking';
+                    }
+                    return s;
+                });
+
+            // --- Algorithm-specific visuals ---
+
+            // Graham Scan
+            if (step.type === 'sort_by_angle') {
+                const pivot = step.points.find(p => p.id === step.pivot_id);
+                step.sorted_ids.forEach(id => {
+                    const point = step.points.find(p => p.id === id);
+                    svg.append("line").attr("class", "angle-line").attr("x1", pivot.x).attr("y1", pivot.y).attr("x2", point.x).attr("y2", point.y);
+                });
+            }
+            if (['check_turn', 'add_to_hull', 'remove_from_hull'].includes(step.type)) {
+                const hullPoints = step.hull_ids.map(id => step.points.find(p => p.id === id));
+                if (hullPoints.length > 1) svg.append("path").datum(hullPoints).attr("fill", "none").attr("class", "hull-line").attr("d", d3.line().x(d => d.x).y(d => d.y));
+            }
+            if (step.type === 'check_turn') {
+                const checkPoints = step.check_ids.map(id => step.points.find(p => p.id === id));
+                svg.append("path").datum(checkPoints).attr("fill", "none").attr("stroke", "#9c27b0").attr("stroke-width", 2).attr("d", d3.line().x(d => d.x).y(d => d.y));
+            }
+
+            // Quickhull
+            if (step.confirmedHullEdges) {
+                step.confirmedHullEdges.forEach(edge => {
+                    svg.append("line")
+                        .attr("class", "hull-line")
+                        .attr("x1", points[edge[0]].x).attr("y1", points[edge[0]].y)
+                        .attr("x2", points[edge[1]].x).attr("y2", points[edge[1]].y);
+                });
+            }
+            if (['find_extremes', 'partition', 'find_farthest_start', 'found_farthest', 'recurse'].includes(step.type)) {
+                const line = step.line || step.line1;
+                if (line) svg.append("line").attr("class", "line").attr("x1", points[line[0]].x).attr("y1", points[line[0]].y).attr("x2", points[line[1]].x).attr("y2", points[line[1]].y);
+                if (step.line2) svg.append("line").attr("class", "line").attr("x1", points[step.line2[0]].x).attr("y1", points[step.line2[0]].y).attr("x2", points[step.line2[1]].x).attr("y2", points[step.line2[1]].y);
+            }
+            if (step.type === 'ignore_inside' || step.type === 'found_farthest') {
+                const triangle = step.type === 'ignore_inside' ? step.triangle : [points[step.line[0]], points.find(p => p.id === step.farthest_id), points[step.line[1]]];
+                svg.append("path").datum(triangle).attr("fill", "#66bb6a").attr("fill-opacity", 0.1).attr("stroke", "#66bb6a").attr("stroke-width", 1.5).attr("d", d3.line().x(d => d.x).y(d => d.y).curve(d3.curveLinearClosed));
+            }
+
+            // Jarvis's March
+            if (step.type && step.type.includes('jarvis')) {
+                const hullPoints = step.hull_ids.map(id => step.points.find(p => p.id === id));
+                if (hullPoints.length > 1) svg.append("path").datum(hullPoints).attr("fill", "none").attr("class", "hull-line").attr("d", d3.line().x(d => d.x).y(d => d.y));
+
+                const onHull = step.points.find(p => p.id === step.on_hull_id);
+                if (step.candidate_id) {
+                    const candidate = step.points.find(p => p.id === step.candidate_id);
+                    svg.append("line").attr("class", "check-line").attr("x1", onHull.x).attr("y1", onHull.y).attr("x2", candidate.x).attr("y2", candidate.y);
                 }
-                return s;
-            });
-        
-        // --- Algorithm-specific visuals ---
-        
-        // Graham Scan
-        if (step.type === 'sort_by_angle') {
-            const pivot = step.points.find(p => p.id === step.pivot_id);
-            step.sorted_ids.forEach(id => {
-                const point = step.points.find(p => p.id === id);
-                svg.append("line").attr("class", "angle-line").attr("x1", pivot.x).attr("y1", pivot.y).attr("x2", point.x).attr("y2", point.y);
-            });
-        }
-        if (['check_turn', 'add_to_hull', 'remove_from_hull'].includes(step.type)) {
-             const hullPoints = step.hull_ids.map(id => step.points.find(p => p.id === id));
-             if (hullPoints.length > 1) svg.append("path").datum(hullPoints).attr("fill", "none").attr("class", "hull-line").attr("d", d3.line().x(d => d.x).y(d => d.y));
-        }
-        if (step.type === 'check_turn') {
-            const checkPoints = step.check_ids.map(id => step.points.find(p => p.id === id));
-             svg.append("path").datum(checkPoints).attr("fill", "none").attr("stroke", "#9c27b0").attr("stroke-width", 2).attr("d", d3.line().x(d => d.x).y(d => d.y));
-        }
-
-        // Quickhull
-        if (step.confirmedHullEdges) {
-            step.confirmedHullEdges.forEach(edge => {
-                svg.append("line")
-                   .attr("class", "hull-line")
-                   .attr("x1", points[edge[0]].x).attr("y1", points[edge[0]].y)
-                   .attr("x2", points[edge[1]].x).attr("y2", points[edge[1]].y);
-            });
-        }
-        if (['find_extremes', 'partition', 'find_farthest_start', 'found_farthest', 'recurse'].includes(step.type)) {
-            const line = step.line || step.line1;
-            if (line) svg.append("line").attr("class", "line").attr("x1", points[line[0]].x).attr("y1", points[line[0]].y).attr("x2", points[line[1]].x).attr("y2", points[line[1]].y);
-            if (step.line2) svg.append("line").attr("class", "line").attr("x1", points[step.line2[0]].x).attr("y1", points[step.line2[0]].y).attr("x2", points[step.line2[1]].x).attr("y2", points[step.line2[1]].y);
-        }
-        if (step.type === 'ignore_inside' || step.type === 'found_farthest') {
-            const triangle = step.type === 'ignore_inside' ? step.triangle : [points[step.line[0]], points.find(p=>p.id === step.farthest_id), points[step.line[1]]];
-            svg.append("path").datum(triangle).attr("fill", "#66bb6a").attr("fill-opacity", 0.1).attr("stroke", "#66bb6a").attr("stroke-width", 1.5).attr("d", d3.line().x(d => d.x).y(d => d.y).curve(d3.curveLinearClosed));
-        }
-
-        // Jarvis's March
-        if (step.type && step.type.includes('jarvis')) {
-            const hullPoints = step.hull_ids.map(id => step.points.find(p => p.id === id));
-            if (hullPoints.length > 1) svg.append("path").datum(hullPoints).attr("fill", "none").attr("class", "hull-line").attr("d", d3.line().x(d=>d.x).y(d=>d.y));
-
-            const onHull = step.points.find(p => p.id === step.on_hull_id);
-            if (step.candidate_id) {
-                const candidate = step.points.find(p => p.id === step.candidate_id);
-                svg.append("line").attr("class", "check-line").attr("x1", onHull.x).attr("y1", onHull.y).attr("x2", candidate.x).attr("y2", candidate.y);
+                if (step.next_point_id) {
+                    const nextPoint = step.points.find(p => p.id === step.next_point_id);
+                    svg.append("line").attr("class", "best-line").attr("x1", onHull.x).attr("y1", onHull.y).attr("x2", nextPoint.x).attr("y2", nextPoint.y);
+                }
             }
-            if (step.next_point_id) {
-                const nextPoint = step.points.find(p => p.id === step.next_point_id);
-                svg.append("line").attr("class", "best-line").attr("x1", onHull.x).attr("y1", onHull.y).attr("x2", nextPoint.x).attr("y2", nextPoint.y);
+
+            // Final hull for all algorithms
+            if (step.type === 'end') {
+                let hull = [];
+                const selectedAlgorithm = algorithmSelect.property("value");
+                if (selectedAlgorithm === "quickhull-cpp" || selectedAlgorithm === "quickhull-python") {
+                    hull = getFinalHullPath(points, new Set(step.hull));
+                } else {
+                    step.hull.forEach((item, i) => {
+                        hull.push(item);
+                    });
+                }
+                svg.append("path").datum(hull).attr("fill", "rgba(211, 47, 47, 0.1)")
+                    .attr("class", "hull-line").attr("d", d3.line().x(d => d.x).y(d => d.y).curve(d3.curveLinearClosed));
             }
         }
 
-        // Final hull for all algorithms
-        if (step.type === 'end') {
-            /*
-            hull = []
-            step.hull.forEach((item, i) => {
-                hull.push(points[item]);
-            });
-            */
-            let hull = getFinalHullPath(points, new Set(step.hull));
+        // --- Event Listeners ---
+        resetBtn.on("click", runSimulation);
+        algorithmSelect.on("change", runSimulation);
+        playBtn.on("click", togglePlayPause);
 
-            svg.append("path").datum(hull).attr("fill", "rgba(211, 47, 47, 0.1)")
-                .attr("class", "hull-line").attr("d", d3.line().x(d => d.x).y(d => d.y).curve(d3.curveLinearClosed));
-        }
-    }
+        speedSlider.on("input", () => {
+            if (isPlaying) { pauseSimulation(); playSimulation(); }
+        });
 
-    // --- Event Listeners ---
-    resetBtn.on("click", runSimulation);
-    algorithmSelect.on("change", runSimulation);
-    playBtn.on("click", togglePlayPause);
-    
-    speedSlider.on("input", () => {
-        if (isPlaying) { pauseSimulation(); playSimulation(); }
-    });
-    
-    nextBtn.on("click", () => {
-        pauseSimulation();
-        if (currentStep < simulationSteps.length - 1) renderStep(++currentStep);
-    });
+        nextBtn.on("click", () => {
+            pauseSimulation();
+            if (currentStep < simulationSteps.length - 1) renderStep(++currentStep);
+        });
 
-    prevBtn.on("click", () => {
-        pauseSimulation();
-        if (currentStep > -1) renderStep(--currentStep);
-    });
+        prevBtn.on("click", () => {
+            pauseSimulation();
+            if (currentStep > -1) renderStep(--currentStep);
+        });
 
-    // Initial call
-    runSimulation();
+        // Initial call
+        runSimulation();
 
-</script>
+    </script>
 
 </body>
-</html>
 
+</html>
