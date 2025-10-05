@@ -1,0 +1,87 @@
+<h1>Convex Hull Visualization</h1>
+<p>This application provides a web-based, step-by-step visualization of two classic Convex Hull algorithms:
+    <strong>Quickhull</strong> and <strong>Graham Scan</strong>.</p>
+<p>The application is architected as a client-server model, where the frontend is a single-page web application and the
+    backend consists of C++ CGI scripts. The entire environment is containerized using Docker for easy setup and
+    execution.</p>
+<h2>How It Works</h2>
+<p>The system is composed of three main parts: the frontend user interface, the backend CGI applications, and the
+    communication protocol between them.</p>
+<h3>1. Frontend (User Interface)</h3>
+<p>The user interface is an HTML file (<code>apache/htdocs/convexhull.html</code>) that runs in the browser.</p>
+<ul>
+    <li><strong>Rendering</strong>: It uses the <strong>D3.js</strong> library to dynamically draw points, lines, and
+        polygons as SVG elements. This allows for a smooth and interactive visualization of the algorithms.</li>
+    <li><strong>Controls</strong>: The user has several controls to interact with the simulation:<ul>
+            <li><strong>Algorithm Selection</strong>: A dropdown menu to choose between Quickhull and Graham Scan.</li>
+            <li><strong>Point Generation</strong>: Input fields to specify the number of points to generate and a seed
+                for the random number generator, allowing for reproducible point sets.</li>
+            <li><strong>Playback Controls</strong>: Buttons to <code>Play</code>/<code>Pause</code>, step
+                <code>Next</code>/<code>Previous</code>, and <code>Reset</code> the simulation. A slider is also
+                available to control the animation speed.</li>
+        </ul>
+    </li>
+    <li><strong>Explanation Panel</strong>: A text box at the bottom of the visualization displays a human-readable
+        explanation of the current step being performed by the algorithm.</li>
+</ul>
+<h3>2. Backend (CGI Applications)</h3>
+<p>The core logic of the convex hull algorithms is implemented in C++ and executed as CGI (Common Gateway Interface)
+    scripts by an Apache web server.</p>
+<ul>
+    <li><strong>Executables</strong>: The C++ source files in <code>src/visualisation/GrahamScan</code> and
+        <code>src/visualisation/QuickHull</code> are compiled into two executables, <code>grahamscan</code> and
+        <code>quickhull</code>, respectively. These are placed in the Apache <code>cgi-bin</code> directory.</li>
+    <li><strong>Request Handling</strong>: When the user starts a simulation, the frontend sends a request to the
+        corresponding CGI script&#39;s URL (e.g., <code>http://localhost:8080/cgi-bin/quickhull</code>). Parameters like
+        the number of points and the seed are passed as a query string.</li>
+    <li><strong>Step Generation</strong>: The C++ application receives these parameters, generates the set of points,
+        and then executes the convex hull algorithm. Crucially, as the algorithm runs, it records each logical step
+        (e.g., &quot;find pivot,&quot; &quot;check turn,&quot; &quot;partition points&quot;) into a structured JSON
+        object.</li>
+    <li><strong>JSON Output</strong>: Once the algorithm is complete, the CGI script prints the complete sequence of
+        steps as a single JSON array to its standard output, preceded by a <code>Content-type: application/json</code>
+        HTTP header.</li>
+</ul>
+<h3>3. Communication</h3>
+<p>The frontend and backend communicate via standard HTTP requests.</p>
+<ol>
+    <li>The JavaScript in <code>convexhull.html</code> uses the <code>fetch</code> API to make a GET request to the
+        selected algorithm&#39;s CGI endpoint.</li>
+    <li>The Apache server receives this request and executes the corresponding C++ program (<code>quickhull</code> or
+        <code>grahamscan</code>).</li>
+    <li>The C++ program generates the visualization steps and sends them back as a JSON payload in the HTTP response.
+    </li>
+    <li>The frontend JavaScript parses this JSON data, which contains an array of step-by-step instructions.</li>
+    <li>The <code>renderStep</code> function in the JavaScript code iterates through this array, updating the D3.js
+        visualization and the explanation text for each step, creating the animation.</li>
+</ol>
+<h2>Technology Stack</h2>
+<ul>
+    <li><strong>Backend</strong>: C++, Apache HTTPD Server (as a CGI host)</li>
+    <li><strong>Frontend</strong>: HTML, CSS, JavaScript</li>
+    <li><strong>Visualization Library</strong>: D3.js</li>
+    <li><strong>Containerization</strong>: Docker, Docker Compose</li>
+</ul>
+<h2>Getting Started</h2>
+<p>To run the application, you will need to have Docker and Docker Compose installed on your system.</p>
+<ol>
+    <li>
+        <p><strong>Build and run the Docker container:</strong></p>
+        <pre><code class="language-bash">docker compose up --build
+</code></pre>
+        <p>This command performs the following actions:</p>
+        <ul>
+            <li>Builds the Docker image defined in the <code>Dockerfile</code>.</li>
+            <li>Inside the container, it compiles the <code>quickhull</code> and <code>grahamscan</code> C++
+                applications using their respective <code>Makefiles</code>.</li>
+            <li>Copies the compiled executables to the <code>/usr/lib/cgi-bin/</code> directory.</li>
+            <li>Starts the Apache server.</li>
+        </ul>
+    </li>
+    <li>
+        <p><strong>Access the Visualization:</strong></p>
+        <p>Once the container is running, open your web browser and navigate to:</p>
+        <p><a href="http://localhost:8080/convexhull.html">http://localhost:8080/convexhull.html</a></p>
+    </li>
+</ol>
+<p>You can now interact with the visualization to see how the Quickhull and Graham Scan algorithms operate.</p>

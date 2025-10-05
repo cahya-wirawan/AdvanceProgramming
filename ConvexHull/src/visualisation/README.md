@@ -1,1 +1,70 @@
-# Sorce Code for the Convex Hull Implementation
+# Convex Hull Visualization
+
+This application provides a web-based, step-by-step visualization of two classic Convex Hull algorithms: **Quickhull** and **Graham Scan**.
+
+The application is architected as a client-server model, where the frontend is a single-page web application and the backend consists of C++ CGI scripts. The entire environment is containerized using Docker for easy setup and execution.
+
+## How It Works
+
+The system is composed of three main parts: the frontend user interface, the backend CGI applications, and the communication protocol between them.
+
+### 1. Frontend (User Interface)
+
+The user interface is an HTML file (`apache/htdocs/convexhull.html`) that runs in the browser.
+
+-   **Rendering**: It uses the **D3.js** library to dynamically draw points, lines, and polygons as SVG elements. This allows for a smooth and interactive visualization of the algorithms.
+-   **Controls**: The user has several controls to interact with the simulation:
+    -   **Algorithm Selection**: A dropdown menu to choose between Quickhull and Graham Scan.
+    -   **Point Generation**: Input fields to specify the number of points to generate and a seed for the random number generator, allowing for reproducible point sets.
+    -   **Playback Controls**: Buttons to `Play`/`Pause`, step `Next`/`Previous`, and `Reset` the simulation. A slider is also available to control the animation speed.
+-   **Explanation Panel**: A text box at the bottom of the visualization displays a human-readable explanation of the current step being performed by the algorithm.
+
+### 2. Backend (CGI Applications)
+
+The core logic of the convex hull algorithms is implemented in C++ and executed as CGI (Common Gateway Interface) scripts by an Apache web server.
+
+-   **Executables**: The C++ source files in `src/visualisation/GrahamScan` and `src/visualisation/QuickHull` are compiled into two executables, `grahamscan` and `quickhull`, respectively. These are placed in the Apache `cgi-bin` directory.
+-   **Request Handling**: When the user starts a simulation, the frontend sends a request to the corresponding CGI script's URL (e.g., `http://localhost:8080/cgi-bin/quickhull`). Parameters like the number of points and the seed are passed as a query string.
+-   **Step Generation**: The C++ application receives these parameters, generates the set of points, and then executes the convex hull algorithm. Crucially, as the algorithm runs, it records each logical step (e.g., "find pivot," "check turn," "partition points") into a structured JSON object.
+-   **JSON Output**: Once the algorithm is complete, the CGI script prints the complete sequence of steps as a single JSON array to its standard output, preceded by a `Content-type: application/json` HTTP header.
+
+### 3. Communication
+
+The frontend and backend communicate via standard HTTP requests.
+
+1.  The JavaScript in `convexhull.html` uses the `fetch` API to make a GET request to the selected algorithm's CGI endpoint.
+2.  The Apache server receives this request and executes the corresponding C++ program (`quickhull` or `grahamscan`).
+3.  The C++ program generates the visualization steps and sends them back as a JSON payload in the HTTP response.
+4.  The frontend JavaScript parses this JSON data, which contains an array of step-by-step instructions.
+5.  The `renderStep` function in the JavaScript code iterates through this array, updating the D3.js visualization and the explanation text for each step, creating the animation.
+
+## Technology Stack
+
+-   **Backend**: C++, Apache HTTPD Server (as a CGI host)
+-   **Frontend**: HTML, CSS, JavaScript
+-   **Visualization Library**: D3.js
+-   **Containerization**: Docker, Docker Compose
+
+## Getting Started
+
+To run the application, you will need to have Docker and Docker Compose installed on your system.
+
+1.  **Build and run the Docker container:**
+
+    ```bash
+    docker compose up --build
+    ```
+
+    This command performs the following actions:
+    -   Builds the Docker image defined in the `Dockerfile`.
+    -   Inside the container, it compiles the `quickhull` and `grahamscan` C++ applications using their respective `Makefiles`.
+    -   Copies the compiled executables to the `/usr/lib/cgi-bin/` directory.
+    -   Starts the Apache server.
+
+2.  **Access the Visualization:**
+
+    Once the container is running, open your web browser and navigate to:
+
+    [http://localhost:8080/convexhull.html](http://localhost:8080/convexhull.html)
+
+You can now interact with the visualization to see how the Quickhull and Graham Scan algorithms operate.
