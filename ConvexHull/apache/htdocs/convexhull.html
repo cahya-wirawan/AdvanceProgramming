@@ -257,38 +257,6 @@
             }
         }
 
-        function getQuickHullSteps(n, lang = "cpp") {
-            let url = "";
-            if (lang === "python") {
-                url = `http://localhost:8080/cgi-bin/quickhull.py?num_points=${n}&random_points=true`;
-            }
-            else {
-                url = `http://localhost:8080/cgi-bin/quickhull?num_points=${n}&random_points=true`;
-            }
-            fetch(url)
-                .then(response => response.json())
-                .then(data => {
-                    simulationSteps = data;
-                    points = simulationSteps[0].points; // Initial points from first step
-                    for (i = 0; i < points.length; i++) {
-                        points[i].status = 'default';
-                        points[i].x = points[i].x * (width - 2 * padding) + padding;
-                        points[i].y = points[i].y * (height - 2 * padding) + padding;
-                        points[i].id = i;
-                    } // Reset statuses
-                    currentStep = -1;
-                    renderStep(currentStep);
-                })
-                .catch(error => {
-                    console.error("Error fetching Quickhull steps:", error);
-                    points = generatePoints(n);
-                    simulationSteps = [];
-                    currentStep = -1;
-                    generateQuickhullSteps(points);
-                    renderStep(currentStep);
-                });
-        }
-
         function getConvexHullSteps(algorithm, n) {
             let url = "";
             if (algorithm === "quickhull-cpp") {
