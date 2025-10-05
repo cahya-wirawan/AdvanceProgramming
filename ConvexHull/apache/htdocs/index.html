@@ -1,87 +1,235 @@
-<h1>Convex Hull Visualization</h1>
-<p>This application provides a web-based, step-by-step visualization of two classic Convex Hull algorithms:
-    <strong>Quickhull</strong> and <strong>Graham Scan</strong>.</p>
-<p>The application is architected as a client-server model, where the frontend is a single-page web application and the
-    backend consists of C++ CGI scripts. The entire environment is containerized using Docker for easy setup and
-    execution.</p>
-<h2>How It Works</h2>
-<p>The system is composed of three main parts: the frontend user interface, the backend CGI applications, and the
-    communication protocol between them.</p>
-<h3>1. Frontend (User Interface)</h3>
-<p>The user interface is an HTML file (<code>apache/htdocs/convexhull.html</code>) that runs in the browser.</p>
-<ul>
-    <li><strong>Rendering</strong>: It uses the <strong>D3.js</strong> library to dynamically draw points, lines, and
-        polygons as SVG elements. This allows for a smooth and interactive visualization of the algorithms.</li>
-    <li><strong>Controls</strong>: The user has several controls to interact with the simulation:<ul>
-            <li><strong>Algorithm Selection</strong>: A dropdown menu to choose between Quickhull and Graham Scan.</li>
-            <li><strong>Point Generation</strong>: Input fields to specify the number of points to generate and a seed
-                for the random number generator, allowing for reproducible point sets.</li>
-            <li><strong>Playback Controls</strong>: Buttons to <code>Play</code>/<code>Pause</code>, step
-                <code>Next</code>/<code>Previous</code>, and <code>Reset</code> the simulation. A slider is also
-                available to control the animation speed.</li>
-        </ul>
-    </li>
-    <li><strong>Explanation Panel</strong>: A text box at the bottom of the visualization displays a human-readable
-        explanation of the current step being performed by the algorithm.</li>
-</ul>
-<h3>2. Backend (CGI Applications)</h3>
-<p>The core logic of the convex hull algorithms is implemented in C++ and executed as CGI (Common Gateway Interface)
-    scripts by an Apache web server.</p>
-<ul>
-    <li><strong>Executables</strong>: The C++ source files in <code>src/visualisation/GrahamScan</code> and
-        <code>src/visualisation/QuickHull</code> are compiled into two executables, <code>grahamscan</code> and
-        <code>quickhull</code>, respectively. These are placed in the Apache <code>cgi-bin</code> directory.</li>
-    <li><strong>Request Handling</strong>: When the user starts a simulation, the frontend sends a request to the
-        corresponding CGI script&#39;s URL (e.g., <code>http://localhost:8080/cgi-bin/quickhull</code>). Parameters like
-        the number of points and the seed are passed as a query string.</li>
-    <li><strong>Step Generation</strong>: The C++ application receives these parameters, generates the set of points,
-        and then executes the convex hull algorithm. Crucially, as the algorithm runs, it records each logical step
-        (e.g., &quot;find pivot,&quot; &quot;check turn,&quot; &quot;partition points&quot;) into a structured JSON
-        object.</li>
-    <li><strong>JSON Output</strong>: Once the algorithm is complete, the CGI script prints the complete sequence of
-        steps as a single JSON array to its standard output, preceded by a <code>Content-type: application/json</code>
-        HTTP header.</li>
-</ul>
-<h3>3. Communication</h3>
-<p>The frontend and backend communicate via standard HTTP requests.</p>
-<ol>
-    <li>The JavaScript in <code>convexhull.html</code> uses the <code>fetch</code> API to make a GET request to the
-        selected algorithm&#39;s CGI endpoint.</li>
-    <li>The Apache server receives this request and executes the corresponding C++ program (<code>quickhull</code> or
-        <code>grahamscan</code>).</li>
-    <li>The C++ program generates the visualization steps and sends them back as a JSON payload in the HTTP response.
-    </li>
-    <li>The frontend JavaScript parses this JSON data, which contains an array of step-by-step instructions.</li>
-    <li>The <code>renderStep</code> function in the JavaScript code iterates through this array, updating the D3.js
-        visualization and the explanation text for each step, creating the animation.</li>
-</ol>
-<h2>Technology Stack</h2>
-<ul>
-    <li><strong>Backend</strong>: C++, Apache HTTPD Server (as a CGI host)</li>
-    <li><strong>Frontend</strong>: HTML, CSS, JavaScript</li>
-    <li><strong>Visualization Library</strong>: D3.js</li>
-    <li><strong>Containerization</strong>: Docker, Docker Compose</li>
-</ul>
-<h2>Getting Started</h2>
-<p>To run the application, you will need to have Docker and Docker Compose installed on your system.</p>
-<ol>
-    <li>
-        <p><strong>Build and run the Docker container:</strong></p>
-        <pre><code class="language-bash">docker compose up --build
-</code></pre>
-        <p>This command performs the following actions:</p>
-        <ul>
-            <li>Builds the Docker image defined in the <code>Dockerfile</code>.</li>
-            <li>Inside the container, it compiles the <code>quickhull</code> and <code>grahamscan</code> C++
-                applications using their respective <code>Makefiles</code>.</li>
-            <li>Copies the compiled executables to the <code>/usr/lib/cgi-bin/</code> directory.</li>
-            <li>Starts the Apache server.</li>
-        </ul>
-    </li>
-    <li>
-        <p><strong>Access the Visualization:</strong></p>
-        <p>Once the container is running, open your web browser and navigate to:</p>
-        <p><a href="http://localhost:8080/convexhull.html">http://localhost:8080/convexhull.html</a></p>
-    </li>
-</ol>
-<p>You can now interact with the visualization to see how the Quickhull and Graham Scan algorithms operate.</p>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Convex Hull Algorithm Visualization</title>
+    <style>
+        :root {
+            --bg-color: #F9F9F7;
+            --text-color: #3D3D3D;
+            --heading-color: #1A1A1A;
+            --accent-color: #C73615;
+            --primary-button-bg: #2C2C2C;
+            --primary-button-text: #FFFFFF;
+            --card-bg: #FFFFFF;
+            --card-border: #EAEAEA;
+            --code-bg: #F2F2F2;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 90%;
+            padding: 2rem 0;
+            text-align: center;
+        }
+
+        header {
+            padding: 3rem 0;
+            border-bottom: 1px solid var(--card-border);
+            margin-bottom: 3rem;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            font-weight: 600;
+            color: var(--heading-color);
+            margin: 0 0 1rem 0;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .cta-button {
+            display: inline-block;
+            background-color: var(--primary-button-bg);
+            color: var(--primary-button-text);
+            font-size: 1.1rem;
+            font-weight: 500;
+            text-decoration: none;
+            padding: 1rem 2.5rem;
+            border-radius: 8px;
+            margin-top: 2rem;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        main {
+            width: 100%;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            text-align: left;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            color: var(--heading-color);
+            margin-top: 0;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        h3 {
+            font-size: 1.3rem;
+            color: var(--heading-color);
+            margin-top: 1.5rem;
+        }
+
+        p, ul, ol {
+            margin-bottom: 1rem;
+        }
+        
+        ul, ol {
+            padding-left: 20px;
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        a {
+            color: var(--accent-color);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        code {
+            background-color: var(--code-bg);
+            color: var(--heading-color);
+            padding: 0.2em 0.4em;
+            border-radius: 4px;
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+            font-size: 0.9em;
+        }
+        
+        pre {
+            background-color: var(--code-bg);
+            color: var(--heading-color);
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+            font-size: 0.9em;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            text-align: left;
+        }
+
+        footer {
+            width: 100%;
+            text-align: center;
+            padding: 2rem 0;
+            margin-top: auto;
+            font-size: 0.9rem;
+            color: #888;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Convex Hull Visualization</h1>
+            <p class="subtitle">
+                An interactive, web-based simulation of the Quickhull and Graham Scan algorithms,
+                powered by a C++ backend and a D3.js frontend.
+            </p>
+            <a href="convexhull.html" class="cta-button">Launch Visualization</a>
+        </header>
+
+        <main>
+            <div class="card">
+                <h2>How It Works</h2>
+                <p>The system is composed of three main parts: the frontend user interface, the backend CGI applications, and the communication protocol between them.</p>
+                
+                <h3>1. Frontend (User Interface)</h3>
+                <p>The user interface is an HTML file (<code>apache/htdocs/convexhull.html</code>) that runs in the browser.</p>
+                <ul>
+                    <li><strong>Rendering</strong>: It uses the <strong>D3.js</strong> library to dynamically draw points, lines, and polygons as SVG elements. This allows for a smooth and interactive visualization of the algorithms.</li>
+                    <li><strong>Controls</strong>: The user has several controls to interact with the simulation, including algorithm selection, point generation, and playback controls (play, pause, step, reset).</li>
+                    <li><strong>Explanation Panel</strong>: A text box at the bottom of the visualization displays a human-readable explanation of the current step being performed by the algorithm.</li>
+                </ul>
+
+                <h3>2. Backend (CGI Applications)</h3>
+                <p>The core logic of the convex hull algorithms is implemented in C++ and executed as CGI (Common Gateway Interface) scripts by an Apache web server.</p>
+                <ul>
+                    <li><strong>Executables</strong>: The C++ source files are compiled into <code>grahamscan</code> and <code>quickhull</code> executables, which are placed in the Apache <code>cgi-bin</code> directory.</li>
+                    <li><strong>Step Generation</strong>: As the C++ algorithm runs, it records each logical step (e.g., "find pivot," "check turn") into a structured JSON object.</li>
+                    <li><strong>JSON Output</strong>: Once complete, the CGI script prints the sequence of steps as a JSON array, which is sent back to the frontend.</li>
+                </ul>
+
+                <h3>3. Communication</h3>
+                <p>The frontend and backend communicate via standard HTTP requests. The frontend JavaScript makes a <code>fetch</code> request to the CGI endpoint, the C++ program returns a JSON payload with visualization steps, and the JavaScript renders them sequentially.</p>
+            </div>
+
+            <div class="card">
+                <h2>Getting Started</h2>
+                <p>To run the application, you need Docker and Docker Compose installed.</p>
+                
+                <h3>1. Build and Run the Container</h3>
+                <p>Execute the following command in your terminal:</p>
+                <pre><code>docker compose up --build</code></pre>
+                <p>This command builds the Docker image, compiles the C++ applications, and starts the Apache server.</p>
+
+                <h3>2. Access the Visualization</h3>
+                <p>Once the container is running, open your web browser and navigate to the main visualization page:</p>
+                <p><a href="http://localhost:8080/convexhull.html">http://localhost:8080/convexhull.html</a></p>
+            </div>
+
+            <div class="card">
+                <h2>Technology Stack</h2>
+                <ul>
+                    <li><strong>Backend</strong>: C++, Apache HTTPD Server (CGI)</li>
+                    <li><strong>Frontend</strong>: HTML, CSS, JavaScript</li>
+                    <li><strong>Visualization Library</strong>: D3.js</li>
+                    <li><strong>Containerization</strong>: Docker, Docker Compose</li>
+                </ul>
+            </div>
+        </main>
+    </div>
+
+    <footer>
+        <p>A project exploring computational geometry and web visualization.</p>
+    </footer>
+
+</body>
+
+</html>
