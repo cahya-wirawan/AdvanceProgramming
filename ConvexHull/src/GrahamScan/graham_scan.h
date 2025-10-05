@@ -7,16 +7,17 @@ using json = nlohmann::json;
 struct Point {
     double x;
     double y;
+    int id;
 
     // Default constructor required for vector operations (like resize())
-    Point() : x(0.0), y(0.0) {}
+    Point() : x(0.0), y(0.0), id(-1) {}
 
     // Constructor for easy initialization
-    Point(double x_coord, double y_coord) : x(x_coord), y(y_coord) {}
+    Point(double x_coord, double y_coord, int point_id) : x(x_coord), y(y_coord), id(point_id) {}
 
     // Overload the << operator for easy printing
     friend std::ostream& operator<<(std::ostream& os, const Point& p) {
-        os << "(" << p.x << ", " << p.y << ")";
+        os << "(" << p.x << ", " << p.y << ", " << p.id << ")";
         return os;
     }
 };

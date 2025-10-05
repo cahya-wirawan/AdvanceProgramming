@@ -19,7 +19,7 @@ std::vector<Point> g_points;
 
 
 // Global point 'p0' which will serve as the pivot (bottom-most, then left-most point).
-Point p0(0, 0);
+Point p0(0, 0, -1); // Initialize with dummy values
 
 // Function to calculate the squared distance between two points.
 double distSq(const Point& p1, const Point& p2) {
@@ -107,7 +107,7 @@ std::vector<Point> graham_scan(std::vector<Point>& points) {
     // simulationSteps.push({ type: 'sort_by_angle', points: [...localPoints], pivot_id: pivot.id, sorted_ids: sortedPoints.map(p => p.id), explanation: `Sort all other points by polar angle with respect to the pivot.` });
     json sorted_ids = json::array();
     for (int i = 1; i < n; i++) {
-        sorted_ids.push_back(i);
+        sorted_ids.push_back(points[i].id);
     }
     simulationSteps.push_back({
         {"type", "sort_by_angle"},
@@ -129,12 +129,6 @@ std::vector<Point> graham_scan(std::vector<Point>& points) {
         points[m] = points[i];
         m++;
     }
-    // simulationSteps.push({ type: 'check_turn', points: [...localPoints], hull_ids: hull.map(h => h.id), check_ids: [p_second.id, p_top.id, point.id], explanation: `Checking turn: Previous -> Top -> Current. It's a right turn.` });
-    simulationSteps.push_back({
-        {"type", "check_turn"},
-        {"hull_ids", json::array()}, // hull.map(h => h.id) - placeholder as hull is not built yet
-        {"explanation", "Checking turn: Previous -> Top -> Current. It's a right turn."}
-    });
                 
     points.resize(m); // Resize the vector to the new effective size. (Now works with default constructor)
 
@@ -160,24 +154,38 @@ std::vector<Point> graham_scan(std::vector<Point>& points) {
                orientation(hull_stack[hull_stack.size()-2], hull_stack.back(), points[i]) != 2) {
             hull_stack.pop_back();
             // simulationSteps.push({ type: 'remove_from_hull', points: [...localPoints], hull_ids: hull.map(h => h.id), popped_id: popped.id, explanation: `Right turn detected. Pop point from hull.` });
+            json hull_ids = json::array();
+            for (const auto& h : hull_stack) {
+                hull_ids.push_back(h.id);
+            }
             simulationSteps.push_back({
                 {"type", "remove_from_hull"},
-                {"hull_ids", json::array()}, // hull.map(h => h.id) - placeholder as hull is not built yet
+                {"hull_ids", hull_ids},
                 {"explanation", "Right turn detected. Pop point from hull."}
             });
         }
         hull_stack.push_back(points[i]);
         // simulationSteps.push({ type: 'add_to_hull', points: [...localPoints], hull_ids: hull.map(h => h.id), added_id: point.id, explanation: `Left turn detected. Add point to hull.` });
+
+        json hull_ids = json::array();
+        for (const auto& h : hull_stack) {
+            hull_ids.push_back(h.id);
+        }
         simulationSteps.push_back({
             {"type", "add_to_hull"},
-            {"hull_ids", json::array()}, // hull.map(h => h.id) - placeholder as hull is not built yet
+            {"hull_ids", hull_ids},
+            {"added_id", points[i].id},
             {"explanation", "Left turn detected. Add point to hull."}
         });
     }
     // simulationSteps.push({ type: 'end', points: [...localPoints], hull: hull, explanation: `Algorithm complete.` });
+    json hull_ids = json::array();
+    for (const auto& h : hull_stack) {
+        hull_ids.push_back(h.id);
+    }
     simulationSteps.push_back({
         {"type", "end"},
-        {"hull", json::array()}, // hull - placeholder as hull is not built yet
+        {"hull", hull_ids},
         {"explanation", "Algorithm complete."}
     });
     return hull_stack;
@@ -190,20 +198,21 @@ std::vector<Point> generateRandomPoints(std::size_t N)
     std::mt19937_64 rng(123456789ULL);
     std::uniform_real_distribution<double> dist(0.0, 1.0);
     for (std::size_t i = 0; i < N; ++i)
-        pts.emplace_back(dist(rng), dist(rng));
+        pts.emplace_back(dist(rng), dist(rng), i);
     return pts;
 }
 
 bool loadPointsFromCSV(const std::string &path, std::vector<Point> &out)
 {
     auto data = readCSV(path);
+    int id = 0;
     for (const auto &row : data)
     {
         if (row.size() < 2)
             continue;
         float x = std::stof(row[0]);
         float y = std::stof(row[1]);
-        out.emplace_back(x, y);
+        out.emplace_back(x, y, id++);
     }
     return !out.empty();
 }
