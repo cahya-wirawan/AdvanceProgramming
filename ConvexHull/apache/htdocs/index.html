@@ -102,18 +102,21 @@
             padding-bottom: 0.5rem;
             margin-bottom: 1.5rem;
         }
-        
+
         h3 {
             font-size: 1.3rem;
             color: var(--heading-color);
             margin-top: 1.5rem;
         }
 
-        p, ul, ol {
+        p,
+        ul,
+        ol {
             margin-bottom: 1rem;
         }
-        
-        ul, ol {
+
+        ul,
+        ol {
             padding-left: 20px;
         }
 
@@ -139,7 +142,7 @@
             font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
             font-size: 0.9em;
         }
-        
+
         pre {
             background-color: var(--code-bg);
             color: var(--heading-color);
@@ -178,36 +181,51 @@
         <main>
             <div class="card">
                 <h2>How It Works</h2>
-                <p>The system is composed of three main parts: the frontend user interface, the backend CGI applications, and the communication protocol between them.</p>
-                
+                <p>The system is composed of three main parts: the frontend user interface, the backend CGI
+                    applications, and the communication protocol between them.</p>
+
                 <h3>1. Frontend (User Interface)</h3>
-                <p>The user interface is an HTML file (<code>apache/htdocs/convexhull.html</code>) that runs in the browser.</p>
+                <p>The user interface is an HTML file (<code>apache/htdocs/convexhull.html</code>) that runs in the
+                    browser.</p>
                 <ul>
-                    <li><strong>Rendering</strong>: It uses the <strong>D3.js</strong> library to dynamically draw points, lines, and polygons as SVG elements. This allows for a smooth and interactive visualization of the algorithms.</li>
-                    <li><strong>Controls</strong>: The user has several controls to interact with the simulation, including algorithm selection, point generation, and playback controls (play, pause, step, reset).</li>
-                    <li><strong>Explanation Panel</strong>: A text box at the bottom of the visualization displays a human-readable explanation of the current step being performed by the algorithm.</li>
+                    <li><strong>Rendering</strong>: It uses the <strong>D3.js</strong> library to dynamically draw
+                        points, lines, and polygons as SVG elements. This allows for a smooth and interactive
+                        visualization of the algorithms.</li>
+                    <li><strong>Controls</strong>: The user has several controls to interact with the simulation,
+                        including algorithm selection, point generation, and playback controls (play, pause, step,
+                        reset).</li>
+                    <li><strong>Explanation Panel</strong>: A text box at the bottom of the visualization displays a
+                        human-readable explanation of the current step being performed by the algorithm.</li>
                 </ul>
 
                 <h3>2. Backend (CGI Applications)</h3>
-                <p>The core logic of the convex hull algorithms is implemented in C++ and executed as CGI (Common Gateway Interface) scripts by an Apache web server.</p>
+                <p>The core logic of the convex hull algorithms is implemented in C++ and executed as CGI (Common
+                    Gateway Interface) scripts by an Apache web server.</p>
                 <ul>
-                    <li><strong>Executables</strong>: The C++ source files are compiled into <code>grahamscan</code> and <code>quickhull</code> executables, which are placed in the Apache <code>cgi-bin</code> directory.</li>
-                    <li><strong>Step Generation</strong>: As the C++ algorithm runs, it records each logical step (e.g., "find pivot," "check turn") into a structured JSON object.</li>
-                    <li><strong>JSON Output</strong>: Once complete, the CGI script prints the sequence of steps as a JSON array, which is sent back to the frontend.</li>
+                    <li><strong>Executables</strong>: The C++ source files are compiled into <code>grahamscan</code> and
+                        <code>quickhull</code> executables, which are placed in the Apache <code>cgi-bin</code>
+                        directory.</li>
+                    <li><strong>Step Generation</strong>: As the C++ algorithm runs, it records each logical step (e.g.,
+                        "find pivot," "check turn") into a structured JSON object.</li>
+                    <li><strong>JSON Output</strong>: Once complete, the CGI script prints the sequence of steps as a
+                        JSON array, which is sent back to the frontend.</li>
                 </ul>
 
                 <h3>3. Communication</h3>
-                <p>The frontend and backend communicate via standard HTTP requests. The frontend JavaScript makes a <code>fetch</code> request to the CGI endpoint, the C++ program returns a JSON payload with visualization steps, and the JavaScript renders them sequentially.</p>
+                <p>The frontend and backend communicate via standard HTTP requests. The frontend JavaScript makes a
+                    <code>fetch</code> request to the CGI endpoint, the C++ program returns a JSON payload with
+                    visualization steps, and the JavaScript renders them sequentially.</p>
             </div>
 
             <div class="card">
                 <h2>Getting Started</h2>
                 <p>To run the application, you need Docker and Docker Compose installed.</p>
-                
+
                 <h3>1. Build and Run the Container</h3>
                 <p>Execute the following command in your terminal:</p>
                 <pre><code>docker compose up --build</code></pre>
-                <p>This command builds the Docker image, compiles the C++ applications, and starts the Apache server.</p>
+                <p>This command builds the Docker image, compiles the C++ applications, and starts the Apache server.
+                </p>
 
                 <h3>2. Access the Visualization</h3>
                 <p>Once the container is running, open your web browser and navigate to the main visualization page:</p>
@@ -228,6 +246,7 @@
 
     <footer>
         <p>A project exploring computational geometry and web visualization.</p>
+        <p>Developed by Stefan Hromanda, Cahya Wirawan and Felix Hüfner.</p>
     </footer>
 
 </body>

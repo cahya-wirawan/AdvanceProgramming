@@ -4,210 +4,259 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Convex Hull Algorithm Visualization</title>
+    <title>Convex Hull Simulation</title>
     <script src="https://d3js.org/d3.v7.min.js"></script>
     <style>
+        :root {
+            --bg-color: #F9F9F7;
+            --text-color: #3D3D3D;
+            --heading-color: #1A1A1A;
+            --accent-color: #C73615;
+            --primary-button-bg: #2C2C2C;
+            --primary-button-text: #FFFFFF;
+            --card-bg: #FFFFFF;
+            --card-border: #EAEAEA;
+            --code-bg: #F2F2F2;
+            --light-gray: #BDBDBD;
+            --blue: #2D9CDB;
+            --green: #27AE60;
+            --purple: #9B51E0;
+            --orange: #F2994A;
+        }
+
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            flex-direction: column;
+            background-color: var(--bg-color);
+            color: var(--text-color);
             margin: 0;
-            padding: 20px;
-            background-color: #f4f7f9;
+            padding: 0;
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 90%;
+            padding: 2rem 0;
+            text-align: center;
+        }
+
+        header {
+            width: 100%;
+            padding-bottom: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--card-border);
+            text-align: left;
+        }
+        
+        header a {
+            text-decoration: none;
+            color: var(--accent-color);
+            font-weight: 500;
+        }
+        
+        header a:hover {
+            text-decoration: underline;
         }
 
         h1 {
-            color: #333;
+            font-size: 2.2rem;
+            font-weight: 600;
+            color: var(--heading-color);
+            margin: 0 0 1rem 0;
+            text-align: center;
         }
 
         .controls {
-            margin-bottom: 15px;
             display: flex;
             flex-wrap: wrap;
-            /* Allow wrapping on smaller screens */
             justify-content: center;
             align-items: center;
-            gap: 10px;
-        }
-
-        button {
-            font-size: 1em;
-            padding: 10px 15px;
-            cursor: pointer;
-            border: 1px solid #ccc;
-            background-color: #fff;
-            border-radius: 5px;
-            transition: background-color 0.2s;
-        }
-
-        button:hover {
-            background-color: #e9e9e9;
+            gap: 12px;
+            background-color: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--card-border);
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
         }
 
         .control-group {
             display: flex;
             align-items: center;
             gap: 8px;
-            padding: 5px;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-            background-color: #fff;
+        }
+        
+        label {
+            font-weight: 500;
+            color: var(--heading-color);
         }
 
-        input[type="range"],
-        select {
+        button, select, input {
+            font-family: inherit;
+            font-size: 0.95em;
+            border-radius: 6px;
+            border: 1px solid var(--card-border);
+            background-color: #fff;
+            padding: 8px 12px;
+            transition: all 0.2s ease;
+        }
+        
+        button {
             cursor: pointer;
+            font-weight: 500;
+        }
+
+        button:hover {
+            border-color: #aaa;
+            background-color: #f7f7f7;
+        }
+        
+        #play-btn {
+            background-color: var(--primary-button-bg);
+            color: var(--primary-button-text);
+            border-color: var(--primary-button-bg);
+        }
+        
+        #play-btn:hover {
+            background-color: #000;
+            border-color: #000;
         }
 
         input[type="number"] {
             width: 60px;
-            padding: 5px;
-            border: 1px solid #ccc;
-            border-radius: 3px;
-            font-size: 1em;
         }
-
-        select {
-            padding: 8px;
-            border: 1px solid #ccc;
-            border-radius: 3px;
-            font-size: 0.9em;
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 2px rgba(200, 54, 21, 0.2);
         }
 
         #visualization {
-            background-color: #fff;
-            border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--card-border);
         }
 
         #explanation {
-            margin-top: 15px;
-            padding: 15px;
+            margin-top: 2rem;
+            padding: 1.5rem;
             min-height: 40px;
-            width: 800px;
+            width: calc(100% - 3rem);
             text-align: center;
-            background-color: #e3f2fd;
-            border-left: 5px solid #2196f3;
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
             font-size: 1.1em;
-            color: #1e3a50;
+            color: var(--heading-color);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+        }
+        
+        footer {
+            width: 100%;
+            text-align: center;
+            padding: 2rem 0;
+            margin-top: auto;
+            font-size: 0.9rem;
+            color: #888;
         }
 
-        /* Point Statuses */
-        .point {
-            fill: #424242;
-        }
+        /* --- Point & Line Styles --- */
 
-        .point.candidate {
-            fill: #ffa726;
-        }
-
-        /* Orange */
+        .point { fill: var(--text-color); }
+        .point.candidate { fill: var(--orange); }
         .point.hull {
-            fill: #d32f2f;
-            stroke: #d32f2f;
+            fill: var(--accent-color);
+            stroke: var(--accent-color);
             stroke-width: 4px;
         }
-
-        /* Red */
-        .point.farthest,
-        .point.pivot {
-            fill: #66bb6a;
-        }
-
-        /* Green */
-        .point.ignored {
-            fill: #bdbdbd;
-        }
-
-        /* Gray */
-        .point.checking {
-            fill: #9c27b0;
-        }
-
-        /* Purple */
+        .point.farthest, .point.pivot { fill: var(--green); }
+        .point.ignored { fill: var(--light-gray); }
+        .point.checking { fill: var(--purple); }
         .point.on-hull {
-            fill: #1e88e5;
-            stroke: #1e88e5;
+            fill: var(--blue);
+            stroke: var(--blue);
             stroke-width: 4px;
         }
 
-        /* Blue - Jarvis pivot */
-
-        /* Line Styles */
         .line {
-            stroke: #2196f3;
+            stroke: var(--blue);
             stroke-width: 1.5;
             stroke-dasharray: 4;
         }
-
         .hull-line {
-            stroke: #d32f2f;
+            stroke: var(--accent-color);
             stroke-width: 2.5;
         }
-
         .angle-line {
-            stroke: #ffc107;
+            stroke: #ffc107; /* Keep yellow for angles */
             stroke-width: 1;
             stroke-dasharray: 2 2;
         }
-
         .check-line {
-            stroke: #ffa726;
+            stroke: var(--orange);
             stroke-width: 1.5;
             stroke-dasharray: 3 3;
         }
-
-        /* Orange dashed */
         .best-line {
-            stroke: #9c27b0;
+            stroke: var(--purple);
             stroke-width: 2;
         }
-
-        /* Purple solid */
     </style>
 </head>
 
 <body>
+    <div class="container">        
+        <main>
+            <h1>Convex Hull Simulation</h1>
 
-    <h1>Convex Hull Simulation</h1>
+            <div class="controls">
+                <div class="control-group">
+                    <label for="algorithm-select">Algorithm:</label>
+                    <select id="algorithm-select">
+                        <option value="quickhull-cpp" selected>Quickhull (C++)</option>
+                        <option value="quickhull-python">Quickhull (Python)</option>
+                        <option value="graham_scan-cpp">Graham Scan (C++)</option>
+                        <option value="graham_scan">Graham Scan (JS)</option>
+                        <option value="jarvis_march-cpp">Jarvis's March (C++)</option>
+                        <option value="jarvis_march">Jarvis's March (JS)</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="num-points-input">Points:</label>
+                    <input type="number" id="num-points-input" value="20" min="10" max="500">
+                    <label for="seed-input">Seed:</label>
+                    <input type="number" id="seed-input" value="-1">
+                    <button id="reset-btn">Reset</button>
+                </div>
+                <div class="control-group">
+                    <button id="prev-btn">Previous</button>
+                    <button id="play-btn">Play</button>
+                    <button id="next-btn">Next</button>
+                </div>
+                <div class="control-group">
+                    <label for="speed-slider">Speed:</label>
+                    <input type="range" id="speed-slider" min="50" max="2000" value="1500" step="50">
+                </div>
+            </div>
 
-    <div class="controls">
-        <div class="control-group">
-            <label for="algorithm-select">Algorithm:</label>
-            <select id="algorithm-select">
-                <option value="quickhull-cpp" selected>Quickhull (C++)</option>
-                <option value="quickhull-python">Quickhull (Python)</option>
-                <option value="graham_scan-cpp">Graham Scan (C++)</option>
-                <option value="graham_scan">Graham Scan (JS)</option>
-                <option value="jarvis_march-cpp">Jarvis's March (C++)</option>
-                <option value="jarvis_march">Jarvis's March (JS)</option>
-            </select>
-        </div>
-        <div class="control-group">
-            <label for="num-points-input">Points:</label>
-            <input type="number" id="num-points-input" value="20" min="10" max="500">
-            <label for="seed-input">Seed:</label>
-            <input type="number" id="seed-input" value="-1">
-            <button id="reset-btn">Reset</button>
-        </div>
-        <div class="control-group">
-            <button id="prev-btn">Previous</button>
-            <button id="play-btn">Play</button>
-            <button id="next-btn">Next</button>
-        </div>
-        <div class="control-group">
-            <label for="speed-slider">Speed:</label>
-            <input type="range" id="speed-slider" min="50" max="2000" value="1500" step="50">
-        </div>
+            <svg id="visualization" width="900" height="500"></svg>
+            <div id="explanation">Select an algorithm and click 'Play' or 'Next' to begin.</div>
+        </main>
     </div>
-
-    <svg id="visualization" width="800" height="500"></svg>
-    <div id="explanation">Select an algorithm and click 'Play' or 'Next' to begin.</div>
+    
+    <footer>
+        <p>A project exploring computational geometry and web visualization.</p>
+        <p>Developed by Stefan Hromanda, Cahya Wirawan and Felix Hüfner.</p>
+    </footer>
 
     <script>
-        const width = 800;
+        const width = 900;
         const height = 500;
         const padding = 30;
         const pointRadius = 5;
@@ -305,7 +354,6 @@
             numPoints = (!isNaN(inputValue) && inputValue >= 10 && inputValue <= 500) ? inputValue : 10;
             numPointsInput.property("value", numPoints);
 
-            // points = generatePoints(numPoints);
             points = []; // Will be set in algorithm step generation
             simulationSteps = [];
             currentStep = -1;
@@ -503,7 +551,7 @@
             }
             if (step.type === 'check_turn') {
                 const checkPoints = step.check_ids.map(id => points.find(p => p.id === id));
-                svg.append("path").datum(checkPoints).attr("fill", "none").attr("stroke", "#9c27b0").attr("stroke-width", 2).attr("d", d3.line().x(d => d.x).y(d => d.y));
+                svg.append("path").datum(checkPoints).attr("fill", "none").attr("stroke", "var(--purple)").attr("stroke-width", 2).attr("d", d3.line().x(d => d.x).y(d => d.y));
             }
 
             // Quickhull
@@ -522,7 +570,7 @@
             }
             if (step.type === 'ignore_inside' || step.type === 'found_farthest') {
                 const triangle = step.type === 'ignore_inside' ? step.triangle : [points[step.line[0]], points.find(p => p.id === step.farthest_id), points[step.line[1]]];
-                svg.append("path").datum(triangle).attr("fill", "#66bb6a").attr("fill-opacity", 0.1).attr("stroke", "#66bb6a").attr("stroke-width", 1.5).attr("d", d3.line().x(d => d.x).y(d => d.y).curve(d3.curveLinearClosed));
+                svg.append("path").datum(triangle).attr("fill", "var(--green)").attr("fill-opacity", 0.1).attr("stroke", "var(--green)").attr("stroke-width", 1.5).attr("d", d3.line().x(d => d.x).y(d => d.y).curve(d3.curveLinearClosed));
             }
 
             // Jarvis's March
@@ -552,7 +600,7 @@
                         hull.push(item);
                     });
                 }
-                svg.append("path").datum(hull).attr("fill", "rgba(211, 47, 47, 0.1)")
+                svg.append("path").datum(hull).attr("fill", "rgba(199, 54, 21, 0.1)")
                     .attr("class", "hull-line").attr("d", d3.line().x(d => d.x).y(d => d.y).curve(d3.curveLinearClosed));
             }
         }
