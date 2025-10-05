@@ -1,0 +1,31 @@
+#include <vector>
+#include <iostream>
+
+using json = nlohmann::json;
+
+// A structure to represent a 2D point.
+struct Point {
+    double x;
+    double y;
+
+    // Default constructor required for vector operations (like resize())
+    Point() : x(0.0), y(0.0) {}
+
+    // Constructor for easy initialization
+    Point(double x_coord, double y_coord) : x(x_coord), y(y_coord) {}
+
+    // Overload the << operator for easy printing
+    friend std::ostream& operator<<(std::ostream& os, const Point& p) {
+        os << "(" << p.x << ", " << p.y << ")";
+        return os;
+    }
+};
+
+extern std::vector<Point> g_points;
+extern json simulationSteps;
+extern json confirmedHullEdges;
+std::vector<Point> graham_scan(std::vector<Point>& points);
+
+// Utilities
+std::vector<Point> generateRandomPoints(std::size_t N);
+bool loadPointsFromCSV(const std::string &path, std::vector<Point> &out);
