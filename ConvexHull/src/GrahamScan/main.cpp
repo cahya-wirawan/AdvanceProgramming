@@ -5,7 +5,7 @@
 #include <CGImap.h>
 #include <nlohmann/json.hpp>
 #include "readcsv.h"
-#include "graham_scan.h"
+#include "grahamScan.h"
 
 using json = nlohmann::json;
 
@@ -40,8 +40,8 @@ int main() {
         }
     }
     num_points = max(MIN_POINTS, min(MAX_POINTS, num_points));
-    cout << "{\"num_points\":" << num_points << "}\n";
-    cout << "{\"random_points\":" << (random_points ? "true" : "false") << "}\n";
+    // cout << "{\"num_points\":" << num_points << "}\n";
+    // cout << "{\"random_points\":" << (random_points ? "true" : "false") << "}\n";
 
     if (!random_points) {
         loadPointsFromCSV("points.csv", g_points);
@@ -54,11 +54,11 @@ int main() {
     // Compute the convex hull
     std::vector<Point> hull = graham_scan(g_points);
 
-    std::cout << "Convex Hull Points (in counter-clockwise order):" << std::endl;
-    for (const auto& p : hull) {
-        std::cout << p << std::endl;
-    }
-    std::cout << "\nTotal hull points: " << hull.size() << std::endl;
+    //std::cout << "Convex Hull Points (in counter-clockwise order):" << std::endl;
+    //for (const auto& p : hull) {
+    //    std::cout << p << std::endl;
+    //}
+    //std::cout << "\nTotal hull points: " << hull.size() << std::endl;
     std::cout << simulationSteps.dump(4) << std::endl;
 
     return 0;

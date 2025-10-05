@@ -15,7 +15,7 @@ DEBUG_FLAGS = -g -DDEBUG
 TARGET = grahamscan
 
 # Source files
-SOURCES = main.cpp graham_scan.cpp readcsv.cpp
+SOURCES = main.cpp grahamScan.cpp readcsv.cpp
 OBJECTS = $(SOURCES:%.cpp=$(OBJDIR)/%.o)
 
 # Default target

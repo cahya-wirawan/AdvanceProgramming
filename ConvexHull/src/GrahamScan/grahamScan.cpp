@@ -6,7 +6,7 @@
 #include <CGImap.h>
 #include "readcsv.h"
 #include <nlohmann/json.hpp>
-#include "graham_scan.h"
+#include "grahamScan.h"
 
 using json = nlohmann::json;
 
@@ -97,13 +97,13 @@ std::vector<Point> graham_scan(std::vector<Point>& points) {
 
     // 2. Sort the remaining n-1 points by polar angle with respect to p0.
     // If two points have the same angle, the closer one to p0 comes first.
-    for (int i = 1; i < n; i++) {
+    /* for (int i = 1; i < n; i++) {
         cout << "Before sorting: Point " << i << " = " << points[i] << std::endl;
-    }
+    } */
     std::sort(points.begin() + 1, points.end(), compare_points);
-    for (int i = 1; i < n; i++) {
+    /* for (int i = 1; i < n; i++) {
         cout << "After sorting: Point " << i << " = " << points[i] << std::endl;
-    }
+    } */
     // simulationSteps.push({ type: 'sort_by_angle', points: [...localPoints], pivot_id: pivot.id, sorted_ids: sortedPoints.map(p => p.id), explanation: `Sort all other points by polar angle with respect to the pivot.` });
     json sorted_ids = json::array();
     for (int i = 1; i < n; i++) {
@@ -145,9 +145,20 @@ std::vector<Point> graham_scan(std::vector<Point>& points) {
         // The last point on the stack is p, the second to last is q. The current point is r.
         // We ensure that (q, p, r) forms a left turn (Counter-clockwise).
         // simulationSteps.push({ type: 'check_turn', points: [...localPoints], hull_ids: hull.map(h => h.id), check_ids: [p_second.id, p_top.id, point.id], explanation: `Checking turn: Previous -> Top -> Current. It's a right turn.` });
+        json hull_ids = json::array();
+        for (const auto& h : hull_stack) {
+            hull_ids.push_back(h.id);
+        }
+        json check_ids = json::array();
+        if (hull_stack.size() >= 2) {
+            check_ids.push_back(hull_stack[hull_stack.size()-2].id);
+            check_ids.push_back(hull_stack.back().id);
+            check_ids.push_back(points[i].id);
+        }
         simulationSteps.push_back({
             {"type", "check_turn"},
-            {"hull_ids", json::array()}, // hull.map(h => h.id) - placeholder as hull is not built yet
+            {"hull_ids", hull_ids},
+            {"check_ids", check_ids},
             {"explanation", "Checking turn: Previous -> Top -> Current. It's a right turn."}
         });
         while (hull_stack.size() > 1 && 
@@ -167,7 +178,7 @@ std::vector<Point> graham_scan(std::vector<Point>& points) {
         hull_stack.push_back(points[i]);
         // simulationSteps.push({ type: 'add_to_hull', points: [...localPoints], hull_ids: hull.map(h => h.id), added_id: point.id, explanation: `Left turn detected. Add point to hull.` });
 
-        json hull_ids = json::array();
+        hull_ids = json::array();
         for (const auto& h : hull_stack) {
             hull_ids.push_back(h.id);
         }

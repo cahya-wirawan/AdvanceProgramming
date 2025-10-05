@@ -179,8 +179,10 @@
             <select id="algorithm-select">
                 <option value="quickhull-cpp">Quickhull (C++)</option>
                 <option value="quickhull-python">Quickhull (Python)</option>
-                <option value="graham_scan">Graham Scan</option>
-                <option value="jarvis_march" selected>Jarvis's March</option>
+                <option value="graham_scan-cpp">Graham Scan (C++)</option>
+                <option value="graham_scan">Graham Scan (JS)</option>
+                <option value="jarvis_march-cpp" selected>Jarvis's March (C++)</option>
+                <option value="jarvis_march" selected>Jarvis's March (JS)</option>
             </select>
         </div>
         <div class="control-group">
@@ -287,6 +289,43 @@
                 });
         }
 
+        function getConvexHullSteps(algorithm, n) {
+            let url = "";
+            if (algorithm === "quickhull-cpp") {
+                url = `http://localhost:8080/cgi-bin/quickhull?num_points=${n}&random_points=true`;
+            } else if (algorithm === "quickhull-python") {
+                url = `http://localhost:8080/cgi-bin/quickhull.py?num_points=${n}&random_points=true`;
+            } else if (algorithm === "graham_scan-cpp") {
+                url = `http://localhost:8080/cgi-bin/grahamscan?num_points=${n}&random_points=true`;
+            } else if (algorithm === "jarvis_march-cpp") {
+                url = `http://localhost:8080/cgi-bin/jarvismarch?num_points=${n}&random_points=true`;
+            } else {
+                url = `http://localhost:8080/cgi-bin/grahamscan?num_points=${n}&random_points=true`;
+            }
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    simulationSteps = data;
+                    points = simulationSteps[0].points; // Initial points from first step
+                    for (i = 0; i < points.length; i++) {
+                        points[i].status = 'default';
+                        points[i].x = points[i].x * (width - 2 * padding) + padding;
+                        points[i].y = points[i].y * (height - 2 * padding) + padding;
+                        points[i].id = i;
+                    } // Reset statuses
+                    currentStep = -1;
+                    renderStep(currentStep);
+                })
+                .catch(error => {
+                    console.error("Error fetching Quickhull steps:", error);
+                    points = generatePoints(n);
+                    simulationSteps = [];
+                    currentStep = -1;
+                    generateQuickhullSteps(points);
+                    renderStep(currentStep);
+                });
+        }
+
         // --- Main Simulation Logic ---
         function runSimulation() {
             pauseSimulation();
@@ -300,8 +339,10 @@
             currentStep = -1;
 
             const selectedAlgorithm = algorithmSelect.property("value");
-            if (selectedAlgorithm === "quickhull-cpp") getQuickHullSteps(inputValue, "cpp");
-            else if (selectedAlgorithm === "quickhull-python") getQuickHullSteps(inputValue, "python");
+            if (selectedAlgorithm === "quickhull-cpp") getConvexHullSteps(selectedAlgorithm, inputValue);
+            else if (selectedAlgorithm === "quickhull-python") getConvexHullSteps(selectedAlgorithm, inputValue);
+            else if (selectedAlgorithm === "graham_scan-cpp") getConvexHullSteps(selectedAlgorithm, inputValue);
+            else if (selectedAlgorithm === "jarvis_march-cpp") getConvexHullSteps(selectedAlgorithm, inputValue);
             else {
                 points = generatePoints(numPoints);
                 if (selectedAlgorithm === "graham_scan")
@@ -478,18 +519,18 @@
 
             // Graham Scan
             if (step.type === 'sort_by_angle') {
-                const pivot = step.points.find(p => p.id === step.pivot_id);
+                const pivot = points.find(p => p.id === step.pivot_id);
                 step.sorted_ids.forEach(id => {
-                    const point = step.points.find(p => p.id === id);
+                    const point = points.find(p => p.id === id);
                     svg.append("line").attr("class", "angle-line").attr("x1", pivot.x).attr("y1", pivot.y).attr("x2", point.x).attr("y2", point.y);
                 });
             }
             if (['check_turn', 'add_to_hull', 'remove_from_hull'].includes(step.type)) {
-                const hullPoints = step.hull_ids.map(id => step.points.find(p => p.id === id));
+                const hullPoints = step.hull_ids.map(id => points.find(p => p.id === id));
                 if (hullPoints.length > 1) svg.append("path").datum(hullPoints).attr("fill", "none").attr("class", "hull-line").attr("d", d3.line().x(d => d.x).y(d => d.y));
             }
             if (step.type === 'check_turn') {
-                const checkPoints = step.check_ids.map(id => step.points.find(p => p.id === id));
+                const checkPoints = step.check_ids.map(id => points.find(p => p.id === id));
                 svg.append("path").datum(checkPoints).attr("fill", "none").attr("stroke", "#9c27b0").attr("stroke-width", 2).attr("d", d3.line().x(d => d.x).y(d => d.y));
             }
 
@@ -532,7 +573,7 @@
             if (step.type === 'end') {
                 let hull = [];
                 const selectedAlgorithm = algorithmSelect.property("value");
-                if (selectedAlgorithm === "quickhull-cpp" || selectedAlgorithm === "quickhull-python") {
+                if (selectedAlgorithm === "quickhull-cpp" || selectedAlgorithm === "quickhull-python"  || selectedAlgorithm === "graham_scan-cpp" || selectedAlgorithm === "jarvis_march-cpp" ) {
                     hull = getFinalHullPath(points, new Set(step.hull));
                 } else {
                     step.hull.forEach((item, i) => {
