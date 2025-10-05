@@ -150,14 +150,34 @@ void computeHull()
                                {"explanation", "Algorithm complete. The convex hull has been found."}});
 }
 
-std::vector<Point> generateRandomPoints(std::size_t N)
+auto getRandomSeed() -> std::vector<unsigned int>
+{
+    std::random_device source;
+    std::vector<unsigned int> random_data(10);
+    for(auto& elem : random_data) {
+        elem = source(); 
+    }
+    return random_data;
+}
+
+std::vector<Point> generateRandomPoints(std::size_t N, int seed)
 {
     std::vector<Point> pts;
     pts.reserve(N);
-    std::mt19937_64 rng(123456789ULL);
-    std::uniform_real_distribution<double> dist(0.0, 1.0);
-    for (std::size_t i = 0; i < N; ++i)
-        pts.emplace_back(dist(rng), dist(rng));
+    if (seed != -1) {
+        std::mt19937_64 rng(seed);
+        std::uniform_real_distribution<double> dist(0.0, 1.0);
+        for (std::size_t i = 0; i < N; ++i)
+            pts.emplace_back(dist(rng), dist(rng));
+    }
+    else {
+        static auto seed_data = getRandomSeed();
+        static std::seed_seq seq(seed_data.begin(), seed_data.end());
+        std::mt19937_64 rng(seq);
+        std::uniform_real_distribution<double> dist(0.0, 1.0);
+        for (std::size_t i = 0; i < N; ++i)
+            pts.emplace_back(dist(rng), dist(rng));
+    }
     return pts;
 }
 

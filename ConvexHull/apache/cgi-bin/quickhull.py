@@ -177,6 +177,7 @@ if __name__ == "__main__":
     points = []
     query_string = os.getenv("QUERY_STRING")
     num_points = 10
+    seed = -1
     random_points = True
     x_min, x_max = 0, 10
     y_min, y_max = 0, 10
@@ -184,6 +185,7 @@ if __name__ == "__main__":
     if query_string:
         params = dict(param.split('=') for param in query_string.split('&'))
         num_points = int(params.get("num_points", 10))
+        seed = int(params.get("seed", -1))
         random_points = True if params.get("random_points", "true") == "true" else False
         x_min = float(params.get("x_min", 0))
         x_max = float(params.get("x_max", 1))
@@ -201,6 +203,8 @@ if __name__ == "__main__":
                 points.append(Point(x, y, i))
     else:
         # Generate random points
+        if seed != -1:
+            random.seed(seed)
         for i in range(num_points):
             x = random.uniform(x_min, x_max)
             y = random.uniform(y_min, y_max)

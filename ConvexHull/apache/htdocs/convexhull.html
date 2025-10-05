@@ -188,6 +188,8 @@
         <div class="control-group">
             <label for="num-points-input">Points:</label>
             <input type="number" id="num-points-input" value="50" min="10" max="500">
+            <label for="seed-input">Seed:</label>
+            <input type="number" id="seed-input" value="-1">
             <button id="reset-btn">Reset</button>
         </div>
         <div class="control-group">
@@ -224,6 +226,7 @@
         const resetBtn = d3.select("#reset-btn");
         const speedSlider = d3.select("#speed-slider");
         const numPointsInput = d3.select("#num-points-input");
+        const seedInput = d3.select("#seed-input");
         const algorithmSelect = d3.select("#algorithm-select");
 
         // --- Simulation Playback Controls ---
@@ -257,16 +260,16 @@
             }
         }
 
-        function getConvexHullSteps(algorithm, n) {
+        function getConvexHullSteps(algorithm, n, seed) {
             let url = "";
             if (algorithm === "quickhull-cpp") {
-                url = `http://localhost:8080/cgi-bin/quickhull?num_points=${n}&random_points=true`;
+                url = `http://localhost:8080/cgi-bin/quickhull?num_points=${n}&random_points=true&seed=${seed}`;
             } else if (algorithm === "quickhull-python") {
-                url = `http://localhost:8080/cgi-bin/quickhull.py?num_points=${n}&random_points=true`;
+                url = `http://localhost:8080/cgi-bin/quickhull.py?num_points=${n}&random_points=true&seed=${seed}`;
             } else if (algorithm === "graham_scan-cpp") {
-                url = `http://localhost:8080/cgi-bin/grahamscan?num_points=${n}&random_points=true`;
+                url = `http://localhost:8080/cgi-bin/grahamscan?num_points=${n}&random_points=true&seed=${seed}`;
             } else if (algorithm === "jarvis_march-cpp") {
-                url = `http://localhost:8080/cgi-bin/jarvismarch?num_points=${n}&random_points=true`;
+                url = `http://localhost:8080/cgi-bin/jarvismarch?num_points=${n}&random_points=true&seed=${seed}`;
             } else {
                 url = `http://localhost:8080/cgi-bin/grahamscan?num_points=${n}&random_points=true`;
             }
@@ -298,6 +301,7 @@
         function runSimulation() {
             pauseSimulation();
             const inputValue = parseInt(numPointsInput.property("value"), 10);
+            const seedValue = parseInt(seedInput.property("value"), 10);
             numPoints = (!isNaN(inputValue) && inputValue >= 10 && inputValue <= 500) ? inputValue : 10;
             numPointsInput.property("value", numPoints);
 
@@ -307,10 +311,10 @@
             currentStep = -1;
 
             const selectedAlgorithm = algorithmSelect.property("value");
-            if (selectedAlgorithm === "quickhull-cpp") getConvexHullSteps(selectedAlgorithm, inputValue);
-            else if (selectedAlgorithm === "quickhull-python") getConvexHullSteps(selectedAlgorithm, inputValue);
-            else if (selectedAlgorithm === "graham_scan-cpp") getConvexHullSteps(selectedAlgorithm, inputValue);
-            else if (selectedAlgorithm === "jarvis_march-cpp") getConvexHullSteps(selectedAlgorithm, inputValue);
+            if (selectedAlgorithm === "quickhull-cpp") getConvexHullSteps(selectedAlgorithm, inputValue, seedValue);
+            else if (selectedAlgorithm === "quickhull-python") getConvexHullSteps(selectedAlgorithm, inputValue, seedValue);
+            else if (selectedAlgorithm === "graham_scan-cpp") getConvexHullSteps(selectedAlgorithm, inputValue, seedValue);
+            else if (selectedAlgorithm === "jarvis_march-cpp") getConvexHullSteps(selectedAlgorithm, inputValue, seedValue);
             else {
                 points = generatePoints(numPoints);
                 if (selectedAlgorithm === "graham_scan")

@@ -21,6 +21,7 @@ int main(int argc, char** argv) {
     char* query_string = getenv("QUERY_STRING");
     //string num_points, random_points;
     int num_points = 10;
+    int seed = -1;
     bool random_points = false;
     
     if (query_string != nullptr) {
@@ -32,6 +33,9 @@ int main(int argc, char** argv) {
         for (auto it = cgi_params.begin(); it != cgi_params.end(); ++it) {
             if (it->first == "num_points") {
                 num_points = stoi(it->second);
+            }
+            if (it->first == "seed") {
+                seed = stoi(it->second);
             }
             if (it->first == "random_points") {
                 random_points = (it->second == "true");
@@ -53,7 +57,7 @@ int main(int argc, char** argv) {
     }
     else {
         const size_t N = num_points;
-        g_points = generateRandomPoints(N);
+        g_points = generateRandomPoints(N, seed);
     }
 
     if (!visual) {

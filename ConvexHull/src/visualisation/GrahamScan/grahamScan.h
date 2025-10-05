@@ -28,5 +28,5 @@ extern json confirmedHullEdges;
 std::vector<Point> graham_scan(std::vector<Point>& points);
 
 // Utilities
-std::vector<Point> generateRandomPoints(std::size_t N);
+std::vector<Point> generateRandomPoints(std::size_t N, int seed);
 bool loadPointsFromCSV(const std::string &path, std::vector<Point> &out);
