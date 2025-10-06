@@ -61,7 +61,7 @@ int main() {
 
     // Compute the convex hull
     std::vector<Point> hull;
-    const int test_loop = 5;
+    const int test_loop = 3;
     long long total_ms = time_ms([&] {
         for (int i = 0; i < test_loop; ++i) {
             hull = graham_scan(g_points);

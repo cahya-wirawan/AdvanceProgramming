@@ -54,7 +54,7 @@ int main() {
         g_points = generateRandomPoints(N, seed);
     }
 
-    const int test_loop = 5;
+    const int test_loop = 3;
     long long total_ms = time_ms([&] {
         for (int i = 0; i < test_loop; ++i) {
             computeHull();

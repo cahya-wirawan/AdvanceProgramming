@@ -134,7 +134,7 @@ if __name__ == "__main__":
             points.append(Point(x, y, i))
     #print("Input points:", len(points))
 
-    test_loop = 5
+    test_loop = 3
     import time
     convex_hull = []
     start_time = time.time()
