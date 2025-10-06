@@ -11,4 +11,4 @@ RUN ln -s /etc/apache2/mods-available/cgid.load /etc/apache2/mods-enabled
 
 EXPOSE 80
 
-CMD ["/usr/src/app/run.sh"]
+CMD ["/bin/bash", "/usr/src/app/run.sh"]
