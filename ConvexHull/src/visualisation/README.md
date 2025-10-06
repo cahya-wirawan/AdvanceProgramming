@@ -51,11 +51,13 @@ To run the application, you will need to have Docker and Docker Compose installe
 
 1.  **Build and run the Docker container:**
 
-    ```bash
+    ```bash 
+    git clone https://github.com/FHTW-AI25/AdvanceProgramming.git
+    cd AdvanceProgramming/ConvexHull
     docker compose up --build
     ```
 
-    This command performs the following actions:
+    The docker command performs the following actions:
     -   Builds the Docker image defined in the `Dockerfile`.
     -   Inside the container, it compiles the `quickhull` and `grahamscan` C++ applications using their respective `Makefiles`.
     -   Copies the compiled executables to the `/usr/lib/cgi-bin/` directory.
