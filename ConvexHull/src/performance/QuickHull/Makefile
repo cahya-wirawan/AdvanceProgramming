@@ -4,17 +4,18 @@
 # Directories
 SRCDIR = .
 OBJDIR = obj
+INCDIR = ../include
 BINDIR = bin
 
 CXX = g++
-CXXFLAGS = -std=c++17 -Wall -Wextra -O2
+CXXFLAGS = -std=c++17 -Wall -Wextra -O2 -I$(INCDIR)
 DEBUG_FLAGS = -g -DDEBUG
 
 # Target executable
 TARGET = quickhull
 
 # Source files
-SOURCES = main.cpp quickHull.cpp steps.cpp
+SOURCES = main.cpp quickHull.cpp steps.cpp readcsv.cpp
 OBJECTS = $(SOURCES:%.cpp=$(OBJDIR)/%.o)
 
 # Default target

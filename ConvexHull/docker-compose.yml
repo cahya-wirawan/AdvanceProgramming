@@ -10,6 +10,6 @@ services:
     volumes:
       - ./apache/htdocs:/var/www/html/
       - ./apache/cgi-bin:/usr/lib/cgi-bin/
-      - ./src/visualisation:/usr/src/app
+      - ./src:/usr/src/app
     restart: unless-stopped
 

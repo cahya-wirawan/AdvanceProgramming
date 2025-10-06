@@ -127,7 +127,7 @@
         }
 
         input[type="number"] {
-            width: 60px;
+            width: 100px;
         }
         
         input:focus, select:focus {
@@ -217,19 +217,25 @@
 
             <div class="controls">
                 <div class="control-group">
+                    <label for="mode-select">Mode:</label>
+                    <select id="mode-select">
+                        <option value="visualisation" selected>Visualisation</option>
+                        <option value="performance">Performance</option>
+                    </select>
+                </div>
+                <div class="control-group">
                     <label for="algorithm-select">Algorithm:</label>
                     <select id="algorithm-select">
                         <option value="quickhull-cpp" selected>Quickhull (C++)</option>
                         <option value="quickhull-python">Quickhull (Python)</option>
                         <option value="graham_scan-cpp">Graham Scan (C++)</option>
                         <option value="graham_scan">Graham Scan (JS)</option>
-                        <option value="jarvis_march-cpp">Jarvis's March (C++)</option>
                         <option value="jarvis_march">Jarvis's March (JS)</option>
                     </select>
                 </div>
                 <div class="control-group">
                     <label for="num-points-input">Points:</label>
-                    <input type="number" id="num-points-input" value="20" min="10" max="500">
+                    <input type="number" id="num-points-input" value="20" min="10" max="10000000">
                     <label for="seed-input">Seed:</label>
                     <input type="number" id="seed-input" value="-1">
                     <button id="reset-btn">Reset</button>
@@ -277,6 +283,7 @@
         const numPointsInput = d3.select("#num-points-input");
         const seedInput = d3.select("#seed-input");
         const algorithmSelect = d3.select("#algorithm-select");
+        const modeSelect = d3.select("#mode-select");
 
         // --- Simulation Playback Controls ---
         function playSimulation() {
@@ -309,49 +316,87 @@
             }
         }
 
-        function getConvexHullSteps(algorithm, n, seed) {
+        function getConvexHullSteps(mode, algorithm, n, seed) {
             let url = "";
-            if (algorithm === "quickhull-cpp") {
-                url = `http://localhost:8080/cgi-bin/quickhull?num_points=${n}&random_points=true&seed=${seed}`;
-            } else if (algorithm === "quickhull-python") {
-                url = `http://localhost:8080/cgi-bin/quickhull.py?num_points=${n}&random_points=true&seed=${seed}`;
-            } else if (algorithm === "graham_scan-cpp") {
-                url = `http://localhost:8080/cgi-bin/grahamscan?num_points=${n}&random_points=true&seed=${seed}`;
-            } else if (algorithm === "jarvis_march-cpp") {
-                url = `http://localhost:8080/cgi-bin/jarvismarch?num_points=${n}&random_points=true&seed=${seed}`;
-            } else {
-                url = `http://localhost:8080/cgi-bin/grahamscan?num_points=${n}&random_points=true`;
+            if (mode === "visualisation") {
+                if (algorithm === "quickhull-cpp") {
+                    url = `http://localhost:8080/cgi-bin/quickhull?num_points=${n}&random_points=true&seed=${seed}`;
+                } else if (algorithm === "quickhull-python") {
+                    url = `http://localhost:8080/cgi-bin/quickhull.py?num_points=${n}&random_points=true&seed=${seed}`;
+                } else if (algorithm === "graham_scan-cpp") {
+                    url = `http://localhost:8080/cgi-bin/grahamscan?num_points=${n}&random_points=true&seed=${seed}`;
+                } else if (algorithm === "jarvis_march-cpp") {
+                    url = `http://localhost:8080/cgi-bin/jarvismarch?num_points=${n}&random_points=true&seed=${seed}`;
+                } else {
+                    url = `http://localhost:8080/cgi-bin/grahamscan?num_points=${n}&random_points=true`;
+                }
+                fetch(url)
+                    .then(response => response.json())
+                    .then(data => {
+                        simulationSteps = data;
+                        points = simulationSteps[0].points; // Initial points from first step
+                        for (i = 0; i < points.length; i++) {
+                            points[i].status = 'default';
+                            points[i].x = points[i].x * (width - 2 * padding) + padding;
+                            points[i].y = points[i].y * (height - 2 * padding) + padding;
+                            points[i].id = i;
+                        } // Reset statuses
+                        currentStep = -1;
+                        renderStep(currentStep);
+                    })
+                    .catch(error => {
+                        console.error("Error fetching Quickhull steps:", error);
+                        points = generatePoints(n);
+                        simulationSteps = [];
+                        currentStep = -1;
+                        generateQuickhullSteps(points);
+                        renderStep(currentStep);
+                    });
             }
-            fetch(url)
-                .then(response => response.json())
-                .then(data => {
-                    simulationSteps = data;
-                    points = simulationSteps[0].points; // Initial points from first step
-                    for (i = 0; i < points.length; i++) {
-                        points[i].status = 'default';
-                        points[i].x = points[i].x * (width - 2 * padding) + padding;
-                        points[i].y = points[i].y * (height - 2 * padding) + padding;
-                        points[i].id = i;
-                    } // Reset statuses
-                    currentStep = -1;
-                    renderStep(currentStep);
-                })
-                .catch(error => {
-                    console.error("Error fetching Quickhull steps:", error);
-                    points = generatePoints(n);
-                    simulationSteps = [];
-                    currentStep = -1;
-                    generateQuickhullSteps(points);
-                    renderStep(currentStep);
-                });
+            else {
+                if (algorithm === "quickhull-cpp") {
+                    url = `http://localhost:8080/cgi-bin/quickhull-perf?num_points=${n}&random_points=true&seed=${seed}`;
+                } else if (algorithm === "quickhull-python") {
+                    url = `http://localhost:8080/cgi-bin/quickhull-perf.py?num_points=${n}&random_points=true&seed=${seed}`;
+                } else if (algorithm === "graham_scan-cpp") {
+                    url = `http://localhost:8080/cgi-bin/grahamscan-perf?num_points=${n}&random_points=true&seed=${seed}`;
+                } else if (algorithm === "jarvis_march-cpp") {
+                    url = `http://localhost:8080/cgi-bin/jarvismarch-perf?num_points=${n}&random_points=true&seed=${seed}`;
+                } else {
+                    url = `http://localhost:8080/cgi-bin/grahamscan-perf?num_points=${n}&random_points=true&seed=${seed}`;
+                }
+                fetch(url)
+                    .then(response => response.json())
+                    .then(data => {
+                        let performanceResult = data[0];
+                        let explanationText = `Algorithm: ${algorithm.replace(/_/g, ' ').toUpperCase()} <br> Points: ${performanceResult.points} <br> Hull Size: ${performanceResult.hull} <br> Time: ${performanceResult.time.toFixed(2)} ms`;
+                        d3.select("#explanation").html(explanationText);
+                    })
+                    .catch(error => {
+                        console.error("Error fetching ConvexHull steps:", error);
+                    });
+            }
         }
 
         // --- Main Simulation Logic ---
         function runSimulation() {
             pauseSimulation();
+            const selectedMode = modeSelect.property("value");
             const inputValue = parseInt(numPointsInput.property("value"), 10);
             const seedValue = parseInt(seedInput.property("value"), 10);
-            numPoints = (!isNaN(inputValue) && inputValue >= 10 && inputValue <= 500) ? inputValue : 10;
+            if (selectedMode === "performance") {
+                nextBtn.property("disabled", true);
+                prevBtn.property("disabled", true);
+                playBtn.property("disabled", true);
+                resetBtn.text("Start Benchmark");
+                numPoints = (!isNaN(inputValue) && inputValue >= 10 && inputValue <= 10000000) ? inputValue : 10;
+            } else {
+                nextBtn.property("disabled", false);
+                prevBtn.property("disabled", false);
+                playBtn.property("disabled", false);
+                resetBtn.text("Reset");
+                numPoints = (!isNaN(inputValue) && inputValue >= 10 && inputValue <= 1000) ? inputValue : 10;
+            }
             numPointsInput.property("value", numPoints);
 
             points = []; // Will be set in algorithm step generation
@@ -359,10 +404,10 @@
             currentStep = -1;
 
             const selectedAlgorithm = algorithmSelect.property("value");
-            if (selectedAlgorithm === "quickhull-cpp") getConvexHullSteps(selectedAlgorithm, inputValue, seedValue);
-            else if (selectedAlgorithm === "quickhull-python") getConvexHullSteps(selectedAlgorithm, inputValue, seedValue);
-            else if (selectedAlgorithm === "graham_scan-cpp") getConvexHullSteps(selectedAlgorithm, inputValue, seedValue);
-            else if (selectedAlgorithm === "jarvis_march-cpp") getConvexHullSteps(selectedAlgorithm, inputValue, seedValue);
+            if (selectedAlgorithm === "quickhull-cpp") getConvexHullSteps(selectedMode, selectedAlgorithm, numPoints, seedValue);
+            else if (selectedAlgorithm === "quickhull-python") getConvexHullSteps(selectedMode, selectedAlgorithm, numPoints, seedValue);
+            else if (selectedAlgorithm === "graham_scan-cpp") getConvexHullSteps(selectedMode, selectedAlgorithm, numPoints, seedValue);
+            else if (selectedAlgorithm === "jarvis_march-cpp") getConvexHullSteps(selectedMode, selectedAlgorithm, numPoints, seedValue);
             else {
                 points = generatePoints(numPoints);
                 if (selectedAlgorithm === "graham_scan")
@@ -607,6 +652,7 @@
 
         // --- Event Listeners ---
         resetBtn.on("click", runSimulation);
+        modeSelect.on("change", runSimulation);
         algorithmSelect.on("change", runSimulation);
         playBtn.on("click", togglePlayPause);
 

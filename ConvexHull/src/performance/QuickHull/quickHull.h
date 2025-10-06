@@ -38,8 +38,9 @@ void quickHull(const std::vector<int>& idxs, int p1_idx, int p2_idx, int side);
 void computeHull();
 
 // Utilities
-std::vector<Point> generateRandomPoints(std::size_t N);
+std::vector<Point> generateRandomPoints(std::size_t N, int seed);
 bool loadPointsFromFile(const std::string& path, std::vector<Point>& out);
+bool loadPointsFromCSV(const std::string &path, std::vector<Point> &out);
 
 // Timer (Template in header)
 template <class F>

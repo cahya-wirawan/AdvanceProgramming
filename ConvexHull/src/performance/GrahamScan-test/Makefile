@@ -4,10 +4,11 @@
 # Directories
 SRCDIR = .
 OBJDIR = obj
+INCDIR = ../include
 BINDIR = bin
 
 CXX = g++
-CXXFLAGS = -std=c++17 -Wall -Wextra -O2
+CXXFLAGS = -std=c++17 -Wall -Wextra -O2  -I$(INCDIR)
 DEBUG_FLAGS = -g -DDEBUG
 
 # Target executable
