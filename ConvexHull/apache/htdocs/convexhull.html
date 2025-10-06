@@ -330,9 +330,11 @@
                 } else {
                     url = `http://localhost:8080/cgi-bin/grahamscan?num_points=${n}&random_points=true`;
                 }
+                document.body.style.cursor = 'wait';
                 fetch(url)
                     .then(response => response.json())
                     .then(data => {
+                        document.body.style.cursor = 'default';
                         simulationSteps = data;
                         points = simulationSteps[0].points; // Initial points from first step
                         for (i = 0; i < points.length; i++) {
@@ -365,9 +367,11 @@
                 } else {
                     url = `http://localhost:8080/cgi-bin/grahamscan-perf?num_points=${n}&random_points=true&seed=${seed}`;
                 }
+                document.body.style.cursor = 'wait';
                 fetch(url)
                     .then(response => response.json())
                     .then(data => {
+                        document.body.style.cursor = 'default';
                         let performanceResult = data[0];
                         let explanationText = `Algorithm: ${algorithm.replace(/_/g, ' ').toUpperCase()} <br> Points: ${performanceResult.points} <br> Hull Size: ${performanceResult.hull} <br> Time: ${performanceResult.time.toFixed(2)} ms`;
                         d3.select("#explanation").html(explanationText);
