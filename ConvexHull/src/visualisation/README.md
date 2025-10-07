@@ -72,3 +72,92 @@ To run the application, you will need to have Docker and Docker Compose installe
     [http://localhost:8080/convexhull.html](http://localhost:8080/convexhull.html)
 
 You can now interact with the visualization to see how the Quickhull and Graham Scan algorithms operate.
+
+## Manual Compilation and Execution
+
+We provide Makefiles to compile all 4 source code algorithms (Graham Scan Quick Hull, each for visualitation and performance mode).
+Following is the directory structure of the source code:
+```
+$ tree ConvexHull/src/
+ConvexHull/src/
+├── performance
+│   ├── GrahamScan
+│   │   ├── Makefile
+│   │   ├── grahamScan.cpp
+│   │   ├── grahamScan.h
+│   │   ├── main.cpp
+│   │   ├── points.csv
+│   │   ├── readcsv.cpp
+│   │   └── readcsv.h
+│   ├── QuickHull
+│   │   ├── Makefile
+│   │   ├── main.cpp
+│   │   ├── quickHull.cpp
+│   │   ├── quickHull.h
+│   │   ├── readcsv.cpp
+│   │   ├── readcsv.h
+│   │   ├── steps.cpp
+│   │   └── steps.h
+│   ├── README.md
+│   └── include
+│       ├── CGImap.h
+│       └── nlohmann
+│           └── json.hpp
+├── run.sh
+└── visualisation
+    ├── GrahamScan
+    │   ├── Makefile
+    │   ├── grahamScan.cpp
+    │   ├── grahamScan.h
+    │   ├── main.cpp
+    │   ├── readcsv.cpp
+    │   └── readcsv.h
+    ├── QuickHull
+    │   ├── Makefile
+    │   ├── main.cpp
+    │   ├── quickHull.cpp
+    │   ├── quickHull.h
+    │   ├── readcsv.cpp
+    │   ├── readcsv.h
+    │   ├── steps.cpp
+    │   └── steps.h
+    ├── README.md
+    └── include
+        ├── CGImap.h
+        └── nlohmann
+            └── json.hpp
+
+```
+
+
+To compile the Quick Hull in performance:
+```
+git clone https://github.com/FHTW-AI25/AdvanceProgramming.git
+cd AdvanceProgramming/ConvexHull/src/performance/QuickHull
+make
+```
+This will create the executable quickhull in bin directory that you can run directly. Since all this applications should run as CGI application, 
+it doesn't read the arguments, instead it read the QUERY_STRING environment variable that is normally sent by the browser. Assume you use 
+bash on Linux, you can set this QUERY_STRING run the application as follow:
+
+```
+cd bin
+export QUERY_STRING="num_points=10000000&random_points=true&seed=-1"
+./quickhull
+```
+
+It will print out something similar like following as result:
+
+```
+Content-type: application/json
+
+[
+    {
+        "hull": 38,
+        "points": 10000000,
+        "time": 241
+    }
+]
+```
+
+The points is the number of generated random points as requested by the browser or in the QUERY_STRING. The hull is the number of points found by the algorithm as the hull. The time is the processing time ofthe  algorithms in millisecond.
