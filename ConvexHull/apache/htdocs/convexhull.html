@@ -403,15 +403,19 @@
             seedInput.property('disabled', !useRandomPoints);
 
             if (selectedMode === "performance") {
+                svg.style("display", "none");
                 nextBtn.property("disabled", true);
                 prevBtn.property("disabled", true);
                 playBtn.property("disabled", true);
+                speedSlider.property("disabled", true);
                 resetBtn.text("Start Benchmark");
                 numPoints = Math.max(5, Math.min(10000000, inputValue));
             } else {
+                svg.style("display", "block");
                 nextBtn.property("disabled", false);
                 prevBtn.property("disabled", false);
                 playBtn.property("disabled", false);
+                speedSlider.property("disabled", false);
                 resetBtn.text("Reset");
                 numPoints = Math.max(5, Math.min(1000, inputValue));
             }
@@ -422,16 +426,7 @@
             currentStep = -1;
 
             const selectedAlgorithm = algorithmSelect.property("value");
-            if (selectedAlgorithm === "quickhull-cpp") getConvexHullSteps(selectedMode, selectedAlgorithm, numPoints, seedValue, useRandomPoints);
-            else if (selectedAlgorithm === "quickhull-python") getConvexHullSteps(selectedMode, selectedAlgorithm, numPoints, seedValue, useRandomPoints);
-            else if (selectedAlgorithm === "graham_scan-cpp") getConvexHullSteps(selectedMode, selectedAlgorithm, numPoints, seedValue, useRandomPoints);
-            else if (selectedAlgorithm === "jarvis_march-cpp") getConvexHullSteps(selectedMode, selectedAlgorithm, numPoints, seedValue, useRandomPoints);
-            else {
-                points = generatePoints(numPoints);
-                if (selectedAlgorithm === "graham_scan")
-                    generateGrahamScanSteps(points);
-                else generateJarvisMarchSteps(points);
-            }
+            getConvexHullSteps(selectedMode, selectedAlgorithm, numPoints, seedValue, useRandomPoints);
         }
 
         function generatePoints(n) {
