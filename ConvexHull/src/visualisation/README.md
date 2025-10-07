@@ -14,19 +14,21 @@ The user interface is an HTML file (`apache/htdocs/convexhull.html`) that runs i
 
 -   **Rendering**: It uses the **D3.js** library to dynamically draw points, lines, and polygons as SVG elements. This allows for a smooth and interactive visualization of the algorithms.
 -   **Controls**: The user has several controls to interact with the simulation:
+    -   **Mode Selection**: A dropdown menu to choose between Visualisation and Performance mode.
     -   **Algorithm Selection**: A dropdown menu to choose between Quickhull and Graham Scan.
     -   **Point Generation**: Input fields to specify the number of points to generate and a seed for the random number generator, allowing for reproducible point sets.
     -   **Playback Controls**: Buttons to `Play`/`Pause`, step `Next`/`Previous`, and `Reset` the simulation. A slider is also available to control the animation speed.
--   **Explanation Panel**: A text box at the bottom of the visualization displays a human-readable explanation of the current step being performed by the algorithm.
+    -   **Performance Test**: `Start Benchmark` button to start the performance test.
+-   **Explanation Panel**: A text box at the bottom of the visualization displays a human-readable explanation of the current step being performed by the algorithm or the performance test result.
 
 ### 2. Backend (CGI Applications)
 
 The core logic of the convex hull algorithms is implemented in C++ and executed as CGI (Common Gateway Interface) scripts by an Apache web server.
 
--   **Executables**: The C++ source files in `src/visualisation/GrahamScan` and `src/visualisation/QuickHull` are compiled into two executables, `grahamscan` and `quickhull`, respectively. These are placed in the Apache `cgi-bin` directory.
--   **Request Handling**: When the user starts a simulation, the frontend sends a request to the corresponding CGI script's URL (e.g., `http://localhost:8080/cgi-bin/quickhull`). Parameters like the number of points and the seed are passed as a query string.
+-   **Executables**: The C++ source files in `src/visualisation/GrahamScan`, `src/visualisation/QuickHull`, `src/performance/GrahamScan`, and `src/performance/QuickHull` are compiled into 4 executables, `grahamscan`, `quickhull`, `grahamscan-perf`, and `quickhull-perf` respectively. These are placed in the Apache `cgi-bin` directory.
+-   **Request Handling**: When the user starts a simulation or a performance test, the frontend sends a request to the corresponding CGI script's URL (e.g., `http://localhost:8080/cgi-bin/quickhull`). Parameters like the number of points and the seed are passed as a query string.
 -   **Step Generation**: The C++ application receives these parameters, generates the set of points, and then executes the convex hull algorithm. Crucially, as the algorithm runs, it records each logical step (e.g., "find pivot," "check turn," "partition points") into a structured JSON object.
--   **JSON Output**: Once the algorithm is complete, the CGI script prints the complete sequence of steps as a single JSON array to its standard output, preceded by a `Content-type: application/json` HTTP header.
+-   **JSON Output**: Once the algorithm is complete and if it is in visualisation mode, the CGI script prints the complete sequence of steps as a single JSON array to its standard output, preceded by a `Content-type: application/json` HTTP header. If it is in performance mode, the CGI script prints the test result as a single JSON array.
 
 ### 3. Communication
 

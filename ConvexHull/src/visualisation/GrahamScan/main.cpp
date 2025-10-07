@@ -12,7 +12,7 @@ using json = nlohmann::json;
 // Main function to demonstrate the Graham Scan algorithm
 int main() {
 
-    const int MAX_POINTS = 100;
+    const int MAX_POINTS = 1000;
     const int MIN_POINTS = 5;
 
     // Output CGI headers

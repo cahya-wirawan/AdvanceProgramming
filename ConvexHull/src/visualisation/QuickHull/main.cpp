@@ -11,7 +11,7 @@ using namespace std;
 int main(int argc, char** argv) {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
-    const int MAX_POINTS = 100;
+    const int MAX_POINTS = 1000;
     const int MIN_POINTS = 5;
 
     // Output CGI headers

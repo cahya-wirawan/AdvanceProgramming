@@ -393,13 +393,13 @@
                 prevBtn.property("disabled", true);
                 playBtn.property("disabled", true);
                 resetBtn.text("Start Benchmark");
-                numPoints = (!isNaN(inputValue) && inputValue >= 10 && inputValue <= 10000000) ? inputValue : 10;
+                numPoints = Math.max(5, Math.min(10000000, inputValue));
             } else {
                 nextBtn.property("disabled", false);
                 prevBtn.property("disabled", false);
                 playBtn.property("disabled", false);
                 resetBtn.text("Reset");
-                numPoints = (!isNaN(inputValue) && inputValue >= 10 && inputValue <= 1000) ? inputValue : 10;
+                numPoints = Math.max(5, Math.min(1000, inputValue));
             }
             numPointsInput.property("value", numPoints);
 
