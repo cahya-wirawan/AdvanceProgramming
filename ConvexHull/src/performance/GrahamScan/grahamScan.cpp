@@ -1,64 +1,158 @@
-#include <fstream>
 #include <iostream>
 #include <vector>
 #include <algorithm>
-#include <chrono>
-#include "Point.h"
+#include <cmath>
+#include <random>
+#include "readcsv.h"
+#include "grahamScan.h"
 
-// Aufwand: O(n)
-std::vector<Point> computeHullFromSortedArrayPerformance(std::vector<Point>& points) {
-    std::vector<Point> hull;
-    hull.push_back(points[0]);
-    hull.push_back(points[1]);
+using namespace std;
 
-    for (size_t i = 2; i < points.size(); ++i) {
-        Point &C = points[i];
-        while (hull.size() >= 2) {
-            Point& B = hull.back(); hull.pop_back();
-            Point& A = hull.back();
-            if (A.ccw(B, C) > 0) {
-                hull.push_back(B);
-                break;
-            }
+std::vector<Point> g_points;
+
+// Global point 'p0' which will serve as the pivot (bottom-most, then left-most point).
+Point p0(0, 0, -1); // Initialize with dummy values
+
+// Function to calculate the squared distance between two points.
+double distSq(const Point& p1, const Point& p2) {
+    return (p1.x - p2.x) * (p1.x - p2.x) + (p1.y - p2.y) * (p1.y - p2.y);
+}
+
+/**
+ * Finds the orientation of the ordered triplet (p, q, r).
+ * The value is determined by the sign of the cross product of the vectors (q - p) and (r - q).
+ * * Returns:
+ * 0 --> p, q, and r are collinear (or an angle of 180 degrees).
+ * 1 --> Clockwise (right turn).
+ * 2 --> Counterclockwise (left turn).
+ */
+int orientation(const Point& p, const Point& q, const Point& r) {
+    double val = (q.y - p.y) * (r.x - q.x) - (q.x - p.x) * (r.y - q.y);
+
+    if (std::abs(val) < 1e-9) return 0;  // Use epsilon for floating point comparison (Collinear)
+    return (val > 0) ? 1 : 2;             // 1 for Clockwise (right), 2 for Counterclockwise (left)
+}
+
+/**
+ * Custom comparison function used by std::sort to sort points by polar angle 
+ * with respect to the global pivot p0.
+ */
+bool compare_points(const Point& p1, const Point& p2) {
+    // 1. Check orientation
+    int o = orientation(p0, p1, p2);
+
+    // If p1, p2, and p0 are collinear (o == 0), sort by distance from p0.
+    // The closer point comes first.
+    if (o == 0) {
+        return distSq(p0, p1) < distSq(p0, p2);
+    }
+
+    // If not collinear, p1 comes before p2 if the orientation (p0, p1, p2) is Counter-clockwise (2).
+    // This sorts points in increasing order of polar angle.
+    return (o == 2);
+}
+
+// Function to compute the Convex Hull using Graham Scan algorithm.
+std::vector<Point> graham_scan(std::vector<Point>& points) {
+    int n = points.size();
+    if (n < 3) return points; // Hull is just the points themselves if there are 0, 1, or 2 points.
+
+    // 1. Find the point with the lowest y-coordinate. If there are ties, pick the one with the smallest x-coordinate.
+    int min_y_index = 0;
+    for (int i = 1; i < n; i++) {
+        if (points[i].y < points[min_y_index].y || 
+            (points[i].y == points[min_y_index].y && points[i].x < points[min_y_index].x)) {
+            min_y_index = i;
         }
-        hull.push_back(C);
     }
-    return hull;
-}
 
-// Aufwand: O(n log(n)) --> Introsort --> Startet wie der Quicksort, wenn die Rekursionstiefe zu hoch wird, wechselt er zum Heapsort.
-void sortPointsByAngles(std::vector<Point>& points) {
-    const Point& minPoint = points[0];
-    std::sort(points.begin() + 1, points.end(), [&](Point &a, Point &b) {
-        int o = minPoint.ccw(a, b);
-        if (o == 0) { // Ausnahme, wenn die Punkte auf einer Linie liegen --> näheren zuerst
-            int64_t da = (int64_t)(a.getX() - minPoint.getX()) * (a.getX() - minPoint.getX()) +
-                         (int64_t)(a.getY() - minPoint.getY()) * (a.getY() - minPoint.getY());
-            int64_t db = (int64_t)(b.getX() - minPoint.getX()) * (b.getX() - minPoint.getX()) +
-                         (int64_t)(b.getY() - minPoint.getY()) * (b.getY() - minPoint.getY());
-            return da < db;
+    // Swap the minimum point with the first point (points[0]) and set it as the pivot p0.
+    std::swap(points[0], points[min_y_index]);
+    p0 = points[0];
+
+    // 2. Sort the remaining n-1 points by polar angle with respect to p0.
+    // If two points have the same angle, the closer one to p0 comes first.
+    std::sort(points.begin() + 1, points.end(), compare_points);
+
+    // 3. Remove points that are collinear with the pivot and the previous point in the sorted list.
+    // This step is crucial for correctness when dealing with collinear points on the hull edge.
+    // We only keep the furthest point in the collinear set.
+    int m = 1; // 'm' is the new size of the array without extra collinear points
+    for (int i = 1; i < n; i++) {
+        // While the current point 'i' and the two points before it (m-1, i) are collinear,
+        // we remove the middle point (m-1) by only keeping the furthest point 'i'.
+        while (i < n - 1 && orientation(p0, points[i], points[i+1]) == 0) {
+            i++;
         }
-        return o > 0;
-    });
-}
+        points[m] = points[i];
+        m++;
+    }
+    points.resize(m); // Resize the vector to the new effective size. (Now works with default constructor)
 
-// Aufwand: O(n)
-void findAndMoveMinPoint(std::vector<Point>& points) {
-    size_t minIdx = 0;
-    for (size_t i = 1; i < points.size(); ++i) {
-        if (points[i].getY() < points[minIdx].getY() ||
-            (points[i].getY() == points[minIdx].getY() && points[i].getX() < points[minIdx].getX())) {
-            minIdx = i;
-            }
+    if (m < 3) return points; // Hull is trivially the remaining points.
+
+    // 4. Use a stack to build the hull.
+    std::vector<Point> hull_stack;
+    hull_stack.push_back(points[0]); // Pivot
+    hull_stack.push_back(points[1]); // Second point
+    hull_stack.push_back(points[2]); // Third point
+
+    for (int i = 3; i < m; i++) {
+        // While we have a right turn (Clockwise), pop the middle point off the stack.
+        // The last point on the stack is p, the second to last is q. The current point is r.
+        // We ensure that (q, p, r) forms a left turn (Counter-clockwise).
+        while (hull_stack.size() > 1 && 
+               orientation(hull_stack[hull_stack.size()-2], hull_stack.back(), points[i]) != 2) {
+            hull_stack.pop_back();
+        }
+        hull_stack.push_back(points[i]);
     }
 
-    if (minIdx != 0) {
-        std::swap(points[0], points[minIdx]);
-    }
+    return hull_stack;
 }
 
-std::vector<Point> calculateHull(std::vector<Point>& points) {
-    findAndMoveMinPoint(points);
-    sortPointsByAngles(points);
-    return computeHullFromSortedArrayPerformance(points);
+auto getRandomSeed() -> std::vector<unsigned int>
+{
+    std::random_device source;
+    std::vector<unsigned int> random_data(10);
+    for(auto& elem : random_data) {
+        elem = source(); 
+    }
+    return random_data;
+}
+
+std::vector<Point> generateRandomPoints(std::size_t N, int seed)
+{
+    std::vector<Point> pts;
+    pts.reserve(N);
+    if (seed != -1) {
+        std::mt19937_64 rng(seed);
+        std::uniform_real_distribution<double> dist(0.0, 1.0);
+        for (std::size_t i = 0; i < N; ++i)
+            pts.emplace_back(dist(rng), dist(rng), i);
+    }
+    else {
+        static auto seed_data = getRandomSeed();
+        static std::seed_seq seq(seed_data.begin(), seed_data.end());
+        std::mt19937_64 rng(seq);
+        std::uniform_real_distribution<double> dist(0.0, 1.0);
+        for (std::size_t i = 0; i < N; ++i)
+            pts.emplace_back(dist(rng), dist(rng), i);
+    }
+    return pts;
+}
+
+bool loadPointsFromCSV(const std::string &path, std::vector<Point> &out)
+{
+    auto data = readCSV(path);
+    int id = 0;
+    for (const auto &row : data)
+    {
+        if (row.size() < 2)
+            continue;
+        float x = std::stof(row[0]);
+        float y = std::stof(row[1]);
+        out.emplace_back(x, y, id++);
+    }
+    return !out.empty();
 }
