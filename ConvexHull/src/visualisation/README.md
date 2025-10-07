@@ -129,8 +129,9 @@ ConvexHull/src/
 
 ```
 
+### Performance mode Quick Hull
 
-To compile the Quick Hull in performance:
+To compile the Quick Hull in performance mode:
 ```
 git clone https://github.com/FHTW-AI25/AdvanceProgramming.git
 cd AdvanceProgramming/ConvexHull/src/performance/QuickHull
@@ -161,3 +162,82 @@ Content-type: application/json
 ```
 
 The points is the number of generated random points as requested by the browser or in the QUERY_STRING. The hull is the number of points found by the algorithm as the hull. The time is the processing time ofthe  algorithms in millisecond.
+
+### Visualisation mode Graham Scan
+
+
+Similar to previous example, we can also compile manually the Graham Scan in visualisation mode:
+```
+git clone https://github.com/FHTW-AI25/AdvanceProgramming.git
+cd AdvanceProgramming/ConvexHull/src/visualisation/GrahamScan
+make
+```
+This will create the executable grahamscan in bin directory that you can run directly. It also read the QUERY_STRING environment variable.
+
+```
+cd bin
+export QUERY_STRING="num_points=10&random_points=true&seed=-1"
+./grahamscan
+```
+
+It will print out something similar like following as result:
+
+```
+Content-type: application/json
+
+[
+    {
+        "explanation": "Starting Quick Hull algorithm with 10 points.",
+        "points": [
+            {
+                "x": 0.9126965770910135,
+                "y": 0.23400666744403048
+            },
+            {
+                "x": 0.657267061064803,
+                "y": 0.6099350536323136
+            },
+            {
+                "x": 0.11733104966075775,
+                "y": 0.120367739317518
+            },
+        ],
+        "type": "start"
+    },
+    {
+        "explanation": "Find the pivot: the point with the lowest y-coordinate.",
+        "pivot_id": 7,
+        "type": "find_pivot"
+    },
+    {
+        "explanation": "Sort all other points by polar angle with respect to the pivot.",
+        "pivot_id": 7,
+        "sorted_ids": [
+            0,
+            5,
+            6,
+            1,
+            8,
+            3,
+            4,
+            2,
+            9
+        ],
+        "type": "sort_by_angle"
+    },
+    ...
+    {
+        "explanation": "Algorithm complete.",
+        "hull": [
+            7,
+            0,
+            5,
+            6,
+            3,
+            4,
+            9
+        ],
+        "type": "end"
+    }
+]
+```
