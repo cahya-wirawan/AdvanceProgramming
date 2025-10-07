@@ -48,7 +48,7 @@ int main() {
     // cout << "{\"random_points\":" << (random_points ? "true" : "false") << "}\n";
 
     if (!random_points) {
-        loadPointsFromCSV("points.csv", g_points);
+        loadPointsFromCSV("/tmp/points.csv", g_points);
     }
     else {
         const size_t N = num_points;

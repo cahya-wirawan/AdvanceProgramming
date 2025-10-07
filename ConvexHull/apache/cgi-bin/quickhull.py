@@ -194,7 +194,7 @@ if __name__ == "__main__":
 
     if not random_points:
         # Load points from points.csv
-        with open("points.csv", "r") as f:
+        with open("/tmp/points.csv", "r") as f:
             lines = f.readlines()
             for i, line in enumerate(lines):
                 x_str, y_str = line.strip().split(',')

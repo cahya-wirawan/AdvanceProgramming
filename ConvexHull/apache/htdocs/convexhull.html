@@ -234,6 +234,17 @@
                     </select>
                 </div>
                 <div class="control-group">
+                    <label for="source-select">Data Source:</label>
+                    <select id="source-select">
+                        <option value="random" selected>Random Points</option>
+                        <option value="csv">Uploaded CSV</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <input type="file" id="csv-upload-input" accept=".csv" style="width: 220px;">
+                    <button id="upload-btn">Upload</button>
+                </div>
+                <div class="control-group">
                     <label for="num-points-input">Points:</label>
                     <input type="number" id="num-points-input" value="20" min="10" max="10000000">
                     <label for="seed-input">Seed:</label>
@@ -284,6 +295,9 @@
         const seedInput = d3.select("#seed-input");
         const algorithmSelect = d3.select("#algorithm-select");
         const modeSelect = d3.select("#mode-select");
+        const sourceSelect = d3.select("#source-select");
+        const uploadBtn = d3.select("#upload-btn");
+        const csvInput = d3.select("#csv-upload-input");
 
         // --- Simulation Playback Controls ---
         function playSimulation() {
@@ -316,19 +330,19 @@
             }
         }
 
-        function getConvexHullSteps(mode, algorithm, n, seed) {
+        function getConvexHullSteps(mode, algorithm, n, seed, useRandom) {
             let url = "";
             if (mode === "visualisation") {
                 if (algorithm === "quickhull-cpp") {
-                    url = `http://localhost:8080/cgi-bin/quickhull?num_points=${n}&random_points=true&seed=${seed}`;
+                    url = `http://localhost:8080/cgi-bin/quickhull?num_points=${n}&random_points=${useRandom}&seed=${seed}`;
                 } else if (algorithm === "quickhull-python") {
-                    url = `http://localhost:8080/cgi-bin/quickhull.py?num_points=${n}&random_points=true&seed=${seed}`;
+                    url = `http://localhost:8080/cgi-bin/quickhull.py?num_points=${n}&random_points=${useRandom}&seed=${seed}`;
                 } else if (algorithm === "graham_scan-cpp") {
-                    url = `http://localhost:8080/cgi-bin/grahamscan?num_points=${n}&random_points=true&seed=${seed}`;
+                    url = `http://localhost:8080/cgi-bin/grahamscan?num_points=${n}&random_points=${useRandom}&seed=${seed}`;
                 } else if (algorithm === "jarvis_march-cpp") {
-                    url = `http://localhost:8080/cgi-bin/jarvismarch?num_points=${n}&random_points=true&seed=${seed}`;
+                    url = `http://localhost:8080/cgi-bin/jarvismarch?num_points=${n}&random_points=${useRandom}&seed=${seed}`;
                 } else {
-                    url = `http://localhost:8080/cgi-bin/grahamscan?num_points=${n}&random_points=true`;
+                    url = `http://localhost:8080/cgi-bin/grahamscan?num_points=${n}&random_points=${useRandom}&seed=${seed}`;
                 }
                 document.body.style.cursor = 'wait';
                 fetch(url)
@@ -388,6 +402,11 @@
             const selectedMode = modeSelect.property("value");
             const inputValue = parseInt(numPointsInput.property("value"), 10);
             const seedValue = parseInt(seedInput.property("value"), 10);
+            const useRandomPoints = sourceSelect.property("value") === 'random';
+            
+            numPointsInput.property('disabled', !useRandomPoints);
+            seedInput.property('disabled', !useRandomPoints);
+
             if (selectedMode === "performance") {
                 nextBtn.property("disabled", true);
                 prevBtn.property("disabled", true);
@@ -408,10 +427,10 @@
             currentStep = -1;
 
             const selectedAlgorithm = algorithmSelect.property("value");
-            if (selectedAlgorithm === "quickhull-cpp") getConvexHullSteps(selectedMode, selectedAlgorithm, numPoints, seedValue);
-            else if (selectedAlgorithm === "quickhull-python") getConvexHullSteps(selectedMode, selectedAlgorithm, numPoints, seedValue);
-            else if (selectedAlgorithm === "graham_scan-cpp") getConvexHullSteps(selectedMode, selectedAlgorithm, numPoints, seedValue);
-            else if (selectedAlgorithm === "jarvis_march-cpp") getConvexHullSteps(selectedMode, selectedAlgorithm, numPoints, seedValue);
+            if (selectedAlgorithm === "quickhull-cpp") getConvexHullSteps(selectedMode, selectedAlgorithm, numPoints, seedValue, useRandomPoints);
+            else if (selectedAlgorithm === "quickhull-python") getConvexHullSteps(selectedMode, selectedAlgorithm, numPoints, seedValue, useRandomPoints);
+            else if (selectedAlgorithm === "graham_scan-cpp") getConvexHullSteps(selectedMode, selectedAlgorithm, numPoints, seedValue, useRandomPoints);
+            else if (selectedAlgorithm === "jarvis_march-cpp") getConvexHullSteps(selectedMode, selectedAlgorithm, numPoints, seedValue, useRandomPoints);
             else {
                 points = generatePoints(numPoints);
                 if (selectedAlgorithm === "graham_scan")
@@ -657,8 +676,38 @@
         // --- Event Listeners ---
         resetBtn.on("click", runSimulation);
         modeSelect.on("change", runSimulation);
+        sourceSelect.on("change", runSimulation);
         algorithmSelect.on("change", runSimulation);
         playBtn.on("click", togglePlayPause);
+
+        uploadBtn.on("click", () => {
+            const file = csvInput.property("files")[0];
+            if (!file) {
+                alert("Please select a CSV file to upload.");
+                return;
+            }
+            const formData = new FormData();
+            formData.append("csvfile", file);
+
+            d3.select("#explanation").text(`Uploading ${file.name}...`);
+
+            fetch('/cgi-bin/upload.py', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                d3.select("#explanation").text(data.message);
+                if (data.status === 'success') {
+                    sourceSelect.property('value', 'csv');
+                    runSimulation();
+                }
+            })
+            .catch(error => {
+                console.error("Error uploading file:", error);
+                d3.select("#explanation").text("Error uploading file.");
+            });
+        });
 
         speedSlider.on("input", () => {
             if (isPlaying) { pauseSimulation(); playSimulation(); }

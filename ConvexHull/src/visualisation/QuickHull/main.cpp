@@ -53,7 +53,7 @@ int main(int argc, char** argv) {
         else filepath = a; // first non-flag arg = file
     }
     if (!random_points) {
-        loadPointsFromCSV("points.csv", g_points);
+        loadPointsFromCSV("/tmp/points.csv", g_points);
     }
     else {
         const size_t N = num_points;
