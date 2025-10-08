@@ -121,8 +121,9 @@ def quickhull(points):
             "explanation": f"Generated {len(points)} random points."
         })
     # Find the points with the minimum and maximum x-coordinates.
-    min_x_point = min(points, key=lambda p: p.x)
-    max_x_point = max(points, key=lambda p: p.x)
+    # In case of a tie in x-coordinates, use y-coordinates to break the tie.
+    min_x_point = min(points, key=lambda p: (p.x, p.y))
+    max_x_point = max(points, key=lambda p: (p.x, p.y))
 
     convex_hull.append(min_x_point)
     convex_hull.append(max_x_point)
