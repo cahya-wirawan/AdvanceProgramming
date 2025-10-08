@@ -113,8 +113,20 @@ void computeHull()
     {
         if (g_points[i].first < g_points[min_x].first)
             min_x = i;
+            else if (g_points[i].first == g_points[min_x].first) {
+                // Tie in x-coordinate, use y-coordinate to break tie
+                if (g_points[i].second < g_points[min_x].second) {
+                    min_x = i;
+                }
+            }
         if (g_points[i].first > g_points[max_x].first)
             max_x = i;
+            else if (g_points[i].first == g_points[max_x].first) {
+                // Tie in x-coordinate, use y-coordinate to break tie
+                if (g_points[i].second > g_points[max_x].second) {
+                    max_x = i;
+                }
+            }
     }
 
     std::vector<int> left, right;
