@@ -244,7 +244,7 @@
                 </div>
                 <div class="control-group">
                     <label for="num-points-input">Points:</label>
-                    <input type="number" id="num-points-input" value="20" min="10" max="10000000">
+                    <input type="number" id="num-points-input" value="20" min="10" max="100000000">
                     <label for="seed-input">Seed:</label>
                     <input type="number" id="seed-input" value="-1">
                     <button id="reset-btn">Reset</button>
@@ -409,7 +409,7 @@
                 playBtn.property("disabled", true);
                 speedSlider.property("disabled", true);
                 resetBtn.text("Start Benchmark");
-                numPoints = Math.max(5, Math.min(10000000, inputValue));
+                numPoints = Math.max(5, Math.min(100000000, inputValue));
             } else {
                 svg.style("display", "block");
                 nextBtn.property("disabled", false);
