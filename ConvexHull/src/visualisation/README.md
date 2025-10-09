@@ -248,9 +248,8 @@ We test the performance of both algorithms for 100 difference points from 1M to 
 
 #### Quick Hull
 
-![Quick Hull Performance](/ConvexHull/tests/QuickHull-performance.png)
-<img src="/ConvexHull/tests/QuickHull-performance.png" alt="Quick Hull Performance" width="400"/>
+<img src="/ConvexHull/tests/QuickHull-performance.png" alt="Quick Hull Performance" width="800"/>
 
 #### Graham Scan
 
-![Graham Scan Performance](/ConvexHull/tests/GrahamScan-performance.png)
+<img src="/ConvexHull/tests/GrahamScan-performance.png" alt="Graham Scan Performance" width="800"/>
