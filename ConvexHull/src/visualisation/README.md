@@ -241,3 +241,16 @@ Content-type: application/json
     }
 ]
 ```
+
+### Performance Test
+
+We test the performance of both algorithms for 100 difference points from 1M to 100M points. Here are the results:
+
+#### Quick Hull
+
+![Quick Hull Performance](/ConvexHull/tests/QuickHull-performance.png)
+<img src="/ConvexHull/tests/QuickHull-performance.png" alt="Quick Hull Performance" width="400"/>
+
+#### Graham Scan
+
+![Graham Scan Performance](/ConvexHull/tests/GrahamScan-performance.png)
